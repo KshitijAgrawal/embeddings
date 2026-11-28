@@ -1,0 +1,30 @@
+# KuaiRand dataset and other local data
+/data/
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Secrets / local configuration
+.env
+.env.*
+!.env.example
+
+# Generated models and experiment outputs
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+runs/
+wandb/
+
+# Editors / operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
