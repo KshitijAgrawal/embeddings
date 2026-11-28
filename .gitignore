@@ -1,0 +1,36 @@
+# MovieLens datasets (download locally)
+ml-100k/
+ml-1m/
+ml-10m/
+ml-20m/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Model checkpoints and experiment artifacts
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+runs/
+wandb/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
