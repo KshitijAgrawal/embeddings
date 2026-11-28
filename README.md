@@ -52,6 +52,7 @@ embeddings/
 ```
 
 **Dataset:** MovieLens 100K contains 100,000 movie ratings on a 1–5 scale from 943 users across 1,682 movies. Respect the GroupLens dataset's usage and attribution terms. The dataset is intentionally excluded via `.gitignore`.
+We will train a model which predicts the rating of a movie for a particular user.
 
 ## Run the experiments
 
