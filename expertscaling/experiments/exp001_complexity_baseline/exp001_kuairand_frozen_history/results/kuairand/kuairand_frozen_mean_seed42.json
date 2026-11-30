@@ -1,0 +1,63 @@
+{
+  "config": {
+    "project": "C:\\Users\\agraw\\projects\\embeddings\\expertscaling",
+    "data": "C:\\Users\\agraw\\projects\\embeddings\\expertscaling\\data\\KuaiRand-Pure\\data\\log_standard_4_08_to_4_21_pure.csv",
+    "output": "outputs\\kuairand_frozen_mean_seed42.json",
+    "rows": 200000,
+    "seed": 42,
+    "epochs": 20,
+    "dim": 16,
+    "history_size": 40,
+    "history_protocol": "frozen",
+    "batch": 2048,
+    "threads": 4,
+    "extra_train": 0,
+    "pooling": "mean"
+  },
+  "outcome_embargo_ms": 1800000,
+  "history_audit": {
+    "protocol": "frozen",
+    "validation_start_ms": 1649852190420,
+    "test_start_ms": 1650079403361,
+    "history_source_max_ms": 1649852190215,
+    "history_source_rows": 797346,
+    "heldout_source_overlap": 0,
+    "heldout_fingerprint": "db0efd92b459b2827248546de5969d4530f01a539f7053190f0227b30512f69a",
+    "history_outcome_cutoff_ms": 1649850390420
+  },
+  "results": [
+    {
+      "kind": "mean",
+      "train_rows": 140000,
+      "val_rows": 30000,
+      "test_rows": 30000,
+      "heldout_fingerprint": "db0efd92b459b2827248546de5969d4530f01a539f7053190f0227b30512f69a",
+      "best_epoch": 1,
+      "epochs_run": 4,
+      "test": {
+        "is_click": {
+          "auc": 0.7254952718965436,
+          "prauc": 0.685430757407238,
+          "bce": 0.6099557280540466,
+          "positive": 0.47136667370796204
+        },
+        "is_like": {
+          "auc": 0.6844614682691701,
+          "prauc": 0.1349127132734021,
+          "bce": 0.09443391859531403,
+          "positive": 0.02043333277106285
+        },
+        "long_view": {
+          "auc": 0.7279704197633388,
+          "prauc": 0.5598109693229381,
+          "bce": 0.5649638175964355,
+          "positive": 0.33746665716171265
+        }
+      },
+      "train_seconds": 22.17603370011784,
+      "latency_ms_per_batch": 6.376350065693259,
+      "latency_batch_size": 1024,
+      "parameters": 456579
+    }
+  ]
+}

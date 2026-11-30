@@ -1,0 +1,78 @@
+{
+  "config": {
+    "project": "C:\\Users\\agraw\\projects\\embeddings\\expertscaling",
+    "data": "C:\\Users\\agraw\\projects\\embeddings\\expertscaling\\data\\KuaiRand-Pure\\data\\log_standard_4_08_to_4_21_pure.csv",
+    "output": "outputs\\kuairand_200k_history_seed42.json",
+    "rows": 200000,
+    "seed": 42,
+    "epochs": 20,
+    "dim": 16,
+    "history_size": 20,
+    "batch": 2048,
+    "threads": 4
+  },
+  "history_coverage": 0.9957333207130432,
+  "train_rows": 140000,
+  "val_rows": 30000,
+  "test_rows": 30000,
+  "results": [
+    {
+      "kind": "pooled",
+      "best_epoch": 2,
+      "test": {
+        "is_click": {
+          "auc": 0.6905705974355838,
+          "prauc": 0.6453837674667449,
+          "bce": 0.6373464465141296,
+          "positive": 0.47136667370796204
+        },
+        "is_like": {
+          "auc": 0.6926585153704313,
+          "prauc": 0.052945211644059575,
+          "bce": 0.09667612612247467,
+          "positive": 0.02043333277106285
+        },
+        "long_view": {
+          "auc": 0.6943651364457264,
+          "prauc": 0.5151697953633105,
+          "bce": 0.5919796824455261,
+          "positive": 0.33746665716171265
+        }
+      },
+      "train_seconds": 30.15496539999731,
+      "latency_ms_per_batch": 2.4850500049069524,
+      "latency_batch_size": 1024,
+      "parameters": 617567,
+      "macs_per_example": 35008
+    },
+    {
+      "kind": "attention",
+      "best_epoch": 2,
+      "test": {
+        "is_click": {
+          "auc": 0.6910436733187205,
+          "prauc": 0.6460903657537713,
+          "bce": 0.6373842358589172,
+          "positive": 0.47136667370796204
+        },
+        "is_like": {
+          "auc": 0.6931998929068912,
+          "prauc": 0.05460968482604282,
+          "bce": 0.09664160013198853,
+          "positive": 0.02043333277106285
+        },
+        "long_view": {
+          "auc": 0.6945044683000625,
+          "prauc": 0.5155249136688599,
+          "bce": 0.5920182466506958,
+          "positive": 0.33746665716171265
+        }
+      },
+      "train_seconds": 35.598714399849996,
+      "latency_ms_per_batch": 2.8320999117568135,
+      "latency_batch_size": 1024,
+      "parameters": 617567,
+      "macs_per_example": 35648
+    }
+  ]
+}

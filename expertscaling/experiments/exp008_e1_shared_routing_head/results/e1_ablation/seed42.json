@@ -1,0 +1,350 @@
+{
+  "seed": 42,
+  "split": {
+    "train": 420000,
+    "validation": 30000,
+    "test": 30000
+  },
+  "history_audit": {
+    "protocol": "frozen",
+    "validation_start_ms": 1649852190420,
+    "test_start_ms": 1650079403361,
+    "history_source_max_ms": 1649852190215,
+    "history_source_rows": 797346,
+    "heldout_source_overlap": 0,
+    "heldout_fingerprint": "db0efd92b459b2827248546de5969d4530f01a539f7053190f0227b30512f69a",
+    "history_outcome_cutoff_ms": 1649850390420,
+    "training_fingerprint": "3b946d6ffdd73950f19cf861ecf36017de745f17d3291d216f8bcda43d0af8df"
+  },
+  "late_test_rows": 59090,
+  "late_positive_counts": {
+    "is_click": 25803,
+    "is_like": 951,
+    "long_view": 18108
+  },
+  "late_always_e3": {
+    "macro_bce": 0.4280678819325577,
+    "bce_saved_vs_E1": 0.0,
+    "tasks": [
+      {
+        "task": "is_click",
+        "bce": 0.6401059190266889,
+        "auc": 0.6968304219810076,
+        "average_precision": 0.6225779041408029
+      },
+      {
+        "task": "is_like",
+        "bce": 0.06844363328251701,
+        "auc": 0.7988086457798146,
+        "average_precision": 0.1502243833702444
+      },
+      {
+        "task": "long_view",
+        "bce": 0.5756540934884671,
+        "auc": 0.7050304035271397,
+        "average_precision": 0.4963304670207902
+      }
+    ]
+  },
+  "cascade_budget": 0.2,
+  "variants": {
+    "original": {
+      "dense_parameters": 4291,
+      "total_parameters": 600400,
+      "early_test": {
+        "is_click": {
+          "auc": 0.7164817077288029,
+          "average_precision": 0.6726453816654392,
+          "bce": 0.6198064088821411,
+          "prevalence": 0.47136667370796204
+        },
+        "is_like": {
+          "auc": 0.803210833701422,
+          "average_precision": 0.1930738908321951,
+          "bce": 0.08315698057413101,
+          "prevalence": 0.02043333277106285
+        },
+        "long_view": {
+          "auc": 0.7199179013001907,
+          "average_precision": 0.546303836622447,
+          "bce": 0.5749279260635376,
+          "prevalence": 0.33746665716171265
+        }
+      },
+      "later_standard": {
+        "macro_bce": 0.43147109149287494,
+        "bce_saved_vs_E1": 0.0,
+        "tasks": [
+          {
+            "task": "is_click",
+            "bce": 0.6435494504813652,
+            "auc": 0.6864242448031714,
+            "average_precision": 0.6054590418277501
+          },
+          {
+            "task": "is_like",
+            "bce": 0.07279364139042047,
+            "auc": 0.7806478288580276,
+            "average_precision": 0.12109876998050262
+          },
+          {
+            "task": "long_view",
+            "bce": 0.5780701826068392,
+            "auc": 0.6950875163725458,
+            "average_precision": 0.48108614499646585
+          }
+        ]
+      },
+      "fixed_budget_cascade": {
+        "calls": 11818,
+        "upgrade_precision": 0.5165002538500593,
+        "oracle_gain_recovered": 0.10768138546801471,
+        "macro_bce": 0.4273222307358189,
+        "bce_saved_vs_E1": 0.004148860757056061,
+        "tasks": [
+          {
+            "task": "is_click",
+            "bce": 0.6377828189659631,
+            "auc": 0.6889428805749327,
+            "average_precision": 0.6160081931608394
+          },
+          {
+            "task": "is_like",
+            "bce": 0.07072479673744242,
+            "auc": 0.789922439946805,
+            "average_precision": 0.1441872619125
+          },
+          {
+            "task": "long_view",
+            "bce": 0.5734590765040508,
+            "auc": 0.6977270899785784,
+            "average_precision": 0.4908229701041387
+          }
+        ]
+      },
+      "training": {
+        "best_epoch": 2,
+        "epochs_run": 5,
+        "validation_bce_sum": 1.2518558502197266,
+        "train_seconds": 25.557743799872696,
+        "parameters": 600400,
+        "estimated_macs_per_example": 4192,
+        "test": {
+          "is_click": {
+            "auc": 0.7164817077288029,
+            "average_precision": 0.6726453816654392,
+            "bce": 0.6198064088821411,
+            "prevalence": 0.47136667370796204
+          },
+          "is_like": {
+            "auc": 0.803210833701422,
+            "average_precision": 0.1930738908321951,
+            "bce": 0.08315698057413101,
+            "prevalence": 0.02043333277106285
+          },
+          "long_view": {
+            "auc": 0.7199178988154055,
+            "average_precision": 0.5463038349198746,
+            "bce": 0.5749279260635376,
+            "prevalence": 0.33746665716171265
+          }
+        },
+        "cpu_ms_per_batch": 0.42455003131181,
+        "inference_batch_size": 1024,
+        "inference_threads": 4
+      },
+      "cpu": {
+        "1": {
+          "p50_us": 176.9,
+          "p95_us": 231.73999999999987
+        },
+        "1024": {
+          "p50_us": 861.3499999999999,
+          "p95_us": 938.8699999999999
+        }
+      }
+    },
+    "product": {
+      "dense_parameters": 5315,
+      "total_parameters": 601424,
+      "early_test": {
+        "is_click": {
+          "auc": 0.7177490572984375,
+          "average_precision": 0.6742583079860491,
+          "bce": 0.6186996102333069,
+          "prevalence": 0.47136667370796204
+        },
+        "is_like": {
+          "auc": 0.8219213187618167,
+          "average_precision": 0.20512847487067334,
+          "bce": 0.08094791322946548,
+          "prevalence": 0.02043333277106285
+        },
+        "long_view": {
+          "auc": 0.7218090689537082,
+          "average_precision": 0.5494758441367407,
+          "bce": 0.5731456875801086,
+          "prevalence": 0.33746665716171265
+        }
+      },
+      "later_standard": {
+        "macro_bce": 0.4301107443040432,
+        "bce_saved_vs_E1": 0.0,
+        "tasks": [
+          {
+            "task": "is_click",
+            "bce": 0.642048644729026,
+            "auc": 0.687757389002547,
+            "average_precision": 0.608396563989267
+          },
+          {
+            "task": "is_like",
+            "bce": 0.07166318322339123,
+            "auc": 0.7990143061366638,
+            "average_precision": 0.13631213453720042
+          },
+          {
+            "task": "long_view",
+            "bce": 0.5766204049597123,
+            "auc": 0.6961283624310562,
+            "average_precision": 0.4836579708702834
+          }
+        ]
+      },
+      "fixed_budget_cascade": {
+        "calls": 11818,
+        "upgrade_precision": 0.518277204264681,
+        "oracle_gain_recovered": 0.09278844649267724,
+        "macro_bce": 0.4265708535747689,
+        "bce_saved_vs_E1": 0.0035398907292742976,
+        "tasks": [
+          {
+            "task": "is_click",
+            "bce": 0.6368872047103029,
+            "auc": 0.6898596455188281,
+            "average_precision": 0.617292628088676
+          },
+          {
+            "task": "is_like",
+            "bce": 0.0699274479471259,
+            "auc": 0.8089862109170942,
+            "average_precision": 0.14451366967711085
+          },
+          {
+            "task": "long_view",
+            "bce": 0.5728979080668782,
+            "auc": 0.6983239667779603,
+            "average_precision": 0.4912555383164008
+          }
+        ]
+      },
+      "training": {
+        "best_epoch": 2,
+        "epochs_run": 5,
+        "validation_bce_sum": 1.2471668720245361,
+        "train_seconds": 13.755821499973536
+      },
+      "cpu": {
+        "1": {
+          "p50_us": 179.4,
+          "p95_us": 218.78499999999966
+        },
+        "1024": {
+          "p50_us": 883.4000000000001,
+          "p95_us": 1008.4949999999998
+        }
+      }
+    },
+    "wide_no_product": {
+      "dense_parameters": 5331,
+      "total_parameters": 601440,
+      "early_test": {
+        "is_click": {
+          "auc": 0.7160721155943417,
+          "average_precision": 0.67247660300358,
+          "bce": 0.6198219656944275,
+          "prevalence": 0.47136667370796204
+        },
+        "is_like": {
+          "auc": 0.8130383139863145,
+          "average_precision": 0.21479967093262112,
+          "bce": 0.08104778826236725,
+          "prevalence": 0.02043333277106285
+        },
+        "long_view": {
+          "auc": 0.7206698023200183,
+          "average_precision": 0.5483966939372995,
+          "bce": 0.5737096071243286,
+          "prevalence": 0.33746665716171265
+        }
+      },
+      "later_standard": {
+        "macro_bce": 0.43004596845085397,
+        "bce_saved_vs_E1": 0.0,
+        "tasks": [
+          {
+            "task": "is_click",
+            "bce": 0.6422394654054282,
+            "auc": 0.6862268543974881,
+            "average_precision": 0.6076513568697883
+          },
+          {
+            "task": "is_like",
+            "bce": 0.07052585739315918,
+            "auc": 0.8005065419472521,
+            "average_precision": 0.13479809372760643
+          },
+          {
+            "task": "long_view",
+            "bce": 0.5773725825539744,
+            "auc": 0.694825202721174,
+            "average_precision": 0.4819695879816672
+          }
+        ]
+      },
+      "fixed_budget_cascade": {
+        "calls": 11818,
+        "upgrade_precision": 0.4995769165679472,
+        "oracle_gain_recovered": 0.08771091465029301,
+        "macro_bce": 0.42662143139041875,
+        "bce_saved_vs_E1": 0.0034245370604352177,
+        "tasks": [
+          {
+            "task": "is_click",
+            "bce": 0.637206851752118,
+            "auc": 0.6881971841336145,
+            "average_precision": 0.6168040403374717
+          },
+          {
+            "task": "is_like",
+            "bce": 0.06969532994561349,
+            "auc": 0.8035589370114109,
+            "average_precision": 0.14537294497573489
+          },
+          {
+            "task": "long_view",
+            "bce": 0.5729621124735248,
+            "auc": 0.6972322355350004,
+            "average_precision": 0.49116171735667596
+          }
+        ]
+      },
+      "training": {
+        "best_epoch": 2,
+        "epochs_run": 5,
+        "validation_bce_sum": 1.2479909658432007,
+        "train_seconds": 14.031707300106063
+      },
+      "cpu": {
+        "1": {
+          "p50_us": 176.15,
+          "p95_us": 243.49499999999992
+        },
+        "1024": {
+          "p50_us": 881.15,
+          "p95_us": 951.385
+        }
+      }
+    }
+  }
+}

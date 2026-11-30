@@ -1,0 +1,12 @@
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+**/__pycache__/
+*.pt
+*.pth
+*.ckpt
+results/predictions/*
+!results/predictions/.gitkeep
+data/*
+models/*

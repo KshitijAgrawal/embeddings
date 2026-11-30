@@ -10,7 +10,7 @@ device = 'cpu'
 items = ['Nike', 'Adidas', 'Puma', 'NewBalance', 'Sony', 'Bose', 'JBL', 'Sennheiser']
 shoes = list(range(4))
 audio = list(range(4, 8))
-model = nn.Embedding(len(items), 2, device=device)  # Option A: rows ARE learnable embeddings
+model = nn.Embedding(len(items), 3, device=device)  # Option A: rows ARE learnable embeddings
 opt = torch.optim.Adam(model.parameters(), lr=0.04)
 
 def cosine(i, j):

@@ -1,0 +1,29 @@
+[
+  {
+    "seed": 42,
+    "requests": 2048,
+    "direct_11_inputs": 11,
+    "original_embedding_inputs": 59,
+    "product_embedding_inputs": 59,
+    "original_59_exactly_matches_exp007": true,
+    "maximum_absolute_difference": 0.0
+  },
+  {
+    "seed": 43,
+    "requests": 2048,
+    "direct_11_inputs": 11,
+    "original_embedding_inputs": 59,
+    "product_embedding_inputs": 59,
+    "original_59_exactly_matches_exp007": true,
+    "maximum_absolute_difference": 0.0
+  },
+  {
+    "seed": 44,
+    "requests": 2048,
+    "direct_11_inputs": 11,
+    "original_embedding_inputs": 59,
+    "product_embedding_inputs": 59,
+    "original_59_exactly_matches_exp007": true,
+    "maximum_absolute_difference": 0.0
+  }
+]

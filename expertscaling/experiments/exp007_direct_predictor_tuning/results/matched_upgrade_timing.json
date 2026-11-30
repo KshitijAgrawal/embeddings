@@ -1,0 +1,164 @@
+[
+  {
+    "seed": 42,
+    "cohort": "standard_reused",
+    "measured_upgrade_fraction": 0.31124441964285715,
+    "timing": {
+      "E1_alone": {
+        "p50_us": 1214.3,
+        "p95_us": 1898.0049999999997
+      },
+      "direct_before_experts": {
+        "p50_us": 1608.6999999999998,
+        "p95_us": 2176.075
+      },
+      "cascade_E1_and_decision": {
+        "p50_us": 1671.75,
+        "p95_us": 2387.9449999999993
+      },
+      "direct_same_upgrades": {
+        "p50_us": 8401.65,
+        "p95_us": 10814.15
+      },
+      "cascade_same_upgrades": {
+        "p50_us": 6633.3,
+        "p95_us": 8650.094999999998
+      }
+    }
+  },
+  {
+    "seed": 42,
+    "cohort": "random_new",
+    "measured_upgrade_fraction": 0.39301990327380953,
+    "timing": {
+      "E1_alone": {
+        "p50_us": 1123.1,
+        "p95_us": 1683.3249999999994
+      },
+      "direct_before_experts": {
+        "p50_us": 1534.6,
+        "p95_us": 1932.4299999999998
+      },
+      "cascade_E1_and_decision": {
+        "p50_us": 1593.6,
+        "p95_us": 2259.84
+      },
+      "direct_same_upgrades": {
+        "p50_us": 7607.95,
+        "p95_us": 10605.734999999999
+      },
+      "cascade_same_upgrades": {
+        "p50_us": 6658.55,
+        "p95_us": 9105.294999999998
+      }
+    }
+  },
+  {
+    "seed": 43,
+    "cohort": "standard_reused",
+    "measured_upgrade_fraction": 0.25625465029761907,
+    "timing": {
+      "E1_alone": {
+        "p50_us": 983.1,
+        "p95_us": 1274.725
+      },
+      "direct_before_experts": {
+        "p50_us": 1311.6,
+        "p95_us": 1725.995
+      },
+      "cascade_E1_and_decision": {
+        "p50_us": 1344.45,
+        "p95_us": 1742.915
+      },
+      "direct_same_upgrades": {
+        "p50_us": 6154.049999999999,
+        "p95_us": 7658.299999999999
+      },
+      "cascade_same_upgrades": {
+        "p50_us": 5154.15,
+        "p95_us": 6502.244999999999
+      }
+    }
+  },
+  {
+    "seed": 43,
+    "cohort": "random_new",
+    "measured_upgrade_fraction": 0.38399832589285715,
+    "timing": {
+      "E1_alone": {
+        "p50_us": 1013.6,
+        "p95_us": 1527.175
+      },
+      "direct_before_experts": {
+        "p50_us": 1302.45,
+        "p95_us": 1830.67
+      },
+      "cascade_E1_and_decision": {
+        "p50_us": 1397.4499999999998,
+        "p95_us": 1987.5599999999995
+      },
+      "direct_same_upgrades": {
+        "p50_us": 7252.75,
+        "p95_us": 9148.66
+      },
+      "cascade_same_upgrades": {
+        "p50_us": 6165.0,
+        "p95_us": 8068.6449999999995
+      }
+    }
+  },
+  {
+    "seed": 44,
+    "cohort": "standard_reused",
+    "measured_upgrade_fraction": 0.29699125744047616,
+    "timing": {
+      "E1_alone": {
+        "p50_us": 910.4,
+        "p95_us": 1217.7749999999999
+      },
+      "direct_before_experts": {
+        "p50_us": 1273.9,
+        "p95_us": 1683.125
+      },
+      "cascade_E1_and_decision": {
+        "p50_us": 1217.8,
+        "p95_us": 1742.3999999999996
+      },
+      "direct_same_upgrades": {
+        "p50_us": 5733.45,
+        "p95_us": 7567.27
+      },
+      "cascade_same_upgrades": {
+        "p50_us": 4793.9,
+        "p95_us": 6129.78
+      }
+    }
+  },
+  {
+    "seed": 44,
+    "cohort": "random_new",
+    "measured_upgrade_fraction": 0.37158203125,
+    "timing": {
+      "E1_alone": {
+        "p50_us": 952.1,
+        "p95_us": 1261.3249999999998
+      },
+      "direct_before_experts": {
+        "p50_us": 1311.15,
+        "p95_us": 1676.805
+      },
+      "cascade_E1_and_decision": {
+        "p50_us": 1355.1999999999998,
+        "p95_us": 1729.8899999999996
+      },
+      "direct_same_upgrades": {
+        "p50_us": 6350.3,
+        "p95_us": 8250.255
+      },
+      "cascade_same_upgrades": {
+        "p50_us": 5484.4,
+        "p95_us": 6872.054999999999
+      }
+    }
+  }
+]

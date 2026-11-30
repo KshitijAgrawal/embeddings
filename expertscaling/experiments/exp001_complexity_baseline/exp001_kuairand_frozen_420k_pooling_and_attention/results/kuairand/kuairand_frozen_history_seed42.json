@@ -1,0 +1,88 @@
+{
+  "config": {
+    "project": "C:\\Users\\agraw\\projects\\embeddings\\expertscaling",
+    "data": "C:\\Users\\agraw\\projects\\embeddings\\expertscaling\\data\\KuaiRand-Pure\\data\\log_standard_4_08_to_4_21_pure.csv",
+    "output": "outputs\\kuairand_frozen_history_seed42.json",
+    "rows": 200000,
+    "seed": 42,
+    "epochs": 20,
+    "dim": 16,
+    "history_size": 20,
+    "history_protocol": "frozen",
+    "batch": 2048,
+    "threads": 4
+  },
+  "history_coverage": 0.9023666381835938,
+  "history_audit": {
+    "protocol": "frozen",
+    "validation_start_ms": 1649852190420,
+    "test_start_ms": 1650079403361,
+    "history_source_max_ms": 1649852190215,
+    "history_source_rows": 797346,
+    "heldout_source_overlap": 0,
+    "heldout_fingerprint": "db0efd92b459b2827248546de5969d4530f01a539f7053190f0227b30512f69a"
+  },
+  "train_rows": 140000,
+  "val_rows": 30000,
+  "test_rows": 30000,
+  "results": [
+    {
+      "kind": "pooled",
+      "best_epoch": 2,
+      "test": {
+        "is_click": {
+          "auc": 0.6885775301177814,
+          "prauc": 0.6397392720924184,
+          "bce": 0.6384376287460327,
+          "positive": 0.47136667370796204
+        },
+        "is_like": {
+          "auc": 0.7039918051456096,
+          "prauc": 0.0685535262237267,
+          "bce": 0.09526176005601883,
+          "positive": 0.02043333277106285
+        },
+        "long_view": {
+          "auc": 0.6903463290854502,
+          "prauc": 0.5073495199154716,
+          "bce": 0.5942758917808533,
+          "positive": 0.33746665716171265
+        }
+      },
+      "train_seconds": 31.945992999942973,
+      "latency_ms_per_batch": 2.502199960872531,
+      "latency_batch_size": 1024,
+      "parameters": 567008,
+      "macs_per_example": 35008
+    },
+    {
+      "kind": "attention",
+      "best_epoch": 2,
+      "test": {
+        "is_click": {
+          "auc": 0.6886870425941173,
+          "prauc": 0.6395014469798281,
+          "bce": 0.6381977796554565,
+          "positive": 0.47136667370796204
+        },
+        "is_like": {
+          "auc": 0.7046785122273607,
+          "prauc": 0.06995101704142634,
+          "bce": 0.09508771449327469,
+          "positive": 0.02043333277106285
+        },
+        "long_view": {
+          "auc": 0.6903498500263069,
+          "prauc": 0.5070007730397459,
+          "bce": 0.5941005349159241,
+          "positive": 0.33746665716171265
+        }
+      },
+      "train_seconds": 44.923948999959975,
+      "latency_ms_per_batch": 3.490700153633952,
+      "latency_batch_size": 1024,
+      "parameters": 567008,
+      "macs_per_example": 35648
+    }
+  ]
+}

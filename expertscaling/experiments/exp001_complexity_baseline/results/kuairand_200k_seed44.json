@@ -1,0 +1,186 @@
+{
+  "config": {
+    "data": "data\\KuaiRand-Pure\\data\\log_standard_4_08_to_4_21_pure.csv",
+    "synthetic_regime": "mixed",
+    "rows": 200000,
+    "dim": 16,
+    "epochs": 20,
+    "batch": 2048,
+    "lr": 0.003,
+    "decay": 1e-05,
+    "seed": 44,
+    "threads": 4,
+    "output": "C:\\Users\\agraw\\Documents\\Codex\\2026-11-28\\referenced-chatgpt-conversation-this-is-an\\outputs\\kuairand_200k_seed44.json",
+    "verbose": false
+  },
+  "results": [
+    {
+      "source": "KuaiRand-Pure",
+      "kind": "low",
+      "seed": 44,
+      "train_rows": 140000,
+      "val_rows": 30000,
+      "test_rows": 30000,
+      "best_epoch": 6,
+      "epochs": 20,
+      "parameters": 582648,
+      "embedding_parameters": 490608,
+      "macs_per_example": 48,
+      "train_seconds": 14.74361229990609,
+      "latency_ms_per_batch": 0.6506999488919973,
+      "latency_batch_size": 1024,
+      "val": {
+        "is_click": {
+          "auc": 0.6203520349047824,
+          "prauc": 0.5713739414867954,
+          "bce": 0.6786181926727295,
+          "positive": 0.47983333468437195
+        },
+        "is_like": {
+          "auc": 0.644006593792575,
+          "prauc": 0.045582438169052636,
+          "bce": 0.21665257215499878,
+          "positive": 0.02133333310484886
+        },
+        "long_view": {
+          "auc": 0.6212204793129624,
+          "prauc": 0.4350860331836254,
+          "bce": 0.6321350336074829,
+          "positive": 0.34450000524520874
+        }
+      },
+      "test": {
+        "is_click": {
+          "auc": 0.6127574430142291,
+          "prauc": 0.5587904732840213,
+          "bce": 0.6802505254745483,
+          "positive": 0.47003334760665894
+        },
+        "is_like": {
+          "auc": 0.6336828271800042,
+          "prauc": 0.04119931282684543,
+          "bce": 0.21821439266204834,
+          "positive": 0.019200000911951065
+        },
+        "long_view": {
+          "auc": 0.605158830660347,
+          "prauc": 0.4205756948285334,
+          "bce": 0.6333683729171753,
+          "positive": 0.33959999680519104
+        }
+      }
+    },
+    {
+      "source": "KuaiRand-Pure",
+      "kind": "medium",
+      "seed": 44,
+      "train_rows": 140000,
+      "val_rows": 30000,
+      "test_rows": 30000,
+      "best_epoch": 2,
+      "epochs": 20,
+      "parameters": 586891,
+      "embedding_parameters": 490608,
+      "macs_per_example": 4192,
+      "train_seconds": 13.623234299942851,
+      "latency_ms_per_batch": 0.5534999072551727,
+      "latency_batch_size": 1024,
+      "val": {
+        "is_click": {
+          "auc": 0.7036183662778527,
+          "prauc": 0.663074419207352,
+          "bce": 0.6267300844192505,
+          "positive": 0.47983333468437195
+        },
+        "is_like": {
+          "auc": 0.6900945429581063,
+          "prauc": 0.07204251816911005,
+          "bce": 0.09920989722013474,
+          "positive": 0.02133333310484886
+        },
+        "long_view": {
+          "auc": 0.7070536813345847,
+          "prauc": 0.5347546536044783,
+          "bce": 0.5831100344657898,
+          "positive": 0.34450000524520874
+        }
+      },
+      "test": {
+        "is_click": {
+          "auc": 0.6910018082329586,
+          "prauc": 0.644598439713035,
+          "bce": 0.6355321407318115,
+          "positive": 0.47003334760665894
+        },
+        "is_like": {
+          "auc": 0.6732096236160202,
+          "prauc": 0.051468673091038586,
+          "bce": 0.09294237941503525,
+          "positive": 0.019200000911951065
+        },
+        "long_view": {
+          "auc": 0.6921686720306334,
+          "prauc": 0.513633427795104,
+          "bce": 0.5907753705978394,
+          "positive": 0.33959999680519104
+        }
+      }
+    },
+    {
+      "source": "KuaiRand-Pure",
+      "kind": "high",
+      "seed": 44,
+      "train_rows": 140000,
+      "val_rows": 30000,
+      "test_rows": 30000,
+      "best_epoch": 2,
+      "epochs": 20,
+      "parameters": 615883,
+      "embedding_parameters": 490608,
+      "macs_per_example": 32960,
+      "train_seconds": 16.710440499940887,
+      "latency_ms_per_batch": 1.003999961540103,
+      "latency_batch_size": 1024,
+      "val": {
+        "is_click": {
+          "auc": 0.6893951415853279,
+          "prauc": 0.6441718330732396,
+          "bce": 0.6390303373336792,
+          "positive": 0.47983333468437195
+        },
+        "is_like": {
+          "auc": 0.6622655451720028,
+          "prauc": 0.03945845159480855,
+          "bce": 0.10053538531064987,
+          "positive": 0.02133333310484886
+        },
+        "long_view": {
+          "auc": 0.6950334011479903,
+          "prauc": 0.5156410936291135,
+          "bce": 0.5933442115783691,
+          "positive": 0.34450000524520874
+        }
+      },
+      "test": {
+        "is_click": {
+          "auc": 0.6736241052242951,
+          "prauc": 0.6182558750546817,
+          "bce": 0.6507185101509094,
+          "positive": 0.47003334760665894
+        },
+        "is_like": {
+          "auc": 0.6454969854068485,
+          "prauc": 0.03320937112577446,
+          "bce": 0.09408246725797653,
+          "positive": 0.019200000911951065
+        },
+        "long_view": {
+          "auc": 0.6770931329487365,
+          "prauc": 0.4904547365297996,
+          "bce": 0.6045932769775391,
+          "positive": 0.33959999680519104
+        }
+      }
+    }
+  ]
+}

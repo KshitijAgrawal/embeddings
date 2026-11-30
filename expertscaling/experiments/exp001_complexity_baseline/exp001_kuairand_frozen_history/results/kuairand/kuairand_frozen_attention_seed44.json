@@ -1,0 +1,63 @@
+{
+  "config": {
+    "project": "C:\\Users\\agraw\\projects\\embeddings\\expertscaling",
+    "data": "C:\\Users\\agraw\\projects\\embeddings\\expertscaling\\data\\KuaiRand-Pure\\data\\log_standard_4_08_to_4_21_pure.csv",
+    "output": "outputs\\kuairand_frozen_attention_seed44.json",
+    "rows": 200000,
+    "seed": 44,
+    "epochs": 20,
+    "dim": 16,
+    "history_size": 40,
+    "history_protocol": "frozen",
+    "batch": 2048,
+    "threads": 4,
+    "extra_train": 0,
+    "pooling": "attention"
+  },
+  "outcome_embargo_ms": 1800000,
+  "history_audit": {
+    "protocol": "frozen",
+    "validation_start_ms": 1649852406473,
+    "test_start_ms": 1650079894028,
+    "history_source_max_ms": 1649852405607,
+    "history_source_rows": 797715,
+    "heldout_source_overlap": 0,
+    "heldout_fingerprint": "8ba1f1975128bf254363536c7b66ca163a873d13de150acba69303bcb0ca49d5",
+    "history_outcome_cutoff_ms": 1649850606473
+  },
+  "results": [
+    {
+      "kind": "attention",
+      "train_rows": 140000,
+      "val_rows": 30000,
+      "test_rows": 30000,
+      "heldout_fingerprint": "8ba1f1975128bf254363536c7b66ca163a873d13de150acba69303bcb0ca49d5",
+      "best_epoch": 1,
+      "epochs_run": 4,
+      "test": {
+        "is_click": {
+          "auc": 0.723750381252795,
+          "prauc": 0.6777855046958211,
+          "bce": 0.611693799495697,
+          "positive": 0.47003334760665894
+        },
+        "is_like": {
+          "auc": 0.714259824510226,
+          "prauc": 0.12711367557651984,
+          "bce": 0.08823619782924652,
+          "positive": 0.019200000911951065
+        },
+        "long_view": {
+          "auc": 0.7263138390941597,
+          "prauc": 0.5547478130667837,
+          "bce": 0.5680099129676819,
+          "positive": 0.33959999680519104
+        }
+      },
+      "train_seconds": 20.612932099960744,
+      "latency_ms_per_batch": 10.756000061519444,
+      "latency_batch_size": 1024,
+      "parameters": 456115
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "later_rows": 59090,
+  "later_positive_counts": {
+    "is_click": 25803,
+    "is_like": 951,
+    "long_view": 18108
+  },
+  "equal_budget_upgrade_fraction": 0.2,
+  "always_e3_later_macro_bce": 0.4238863148452466,
+  "variants": {
+    "original": {
+      "dense_parameters": 4291,
+      "total_parameters": 600970,
+      "cpu": {
+        "1": {
+          "p50_us": 204.1,
+          "p95_us": 243.3049999999999
+        },
+        "1024": {
+          "p50_us": 906.8,
+          "p95_us": 1054.495
+        }
+      },
+      "early_test": {
+        "tasks": {
+          "is_click": {
+            "auc": 0.7160682620844564,
+            "average_precision": 0.6705623402361058,
+            "bce": 0.6198076605796814,
+            "prevalence": 0.46970000863075256
+          },
+          "is_like": {
+            "auc": 0.8077329465231224,
+            "average_precision": 0.18678566718863415,
+            "bce": 0.08215046425660451,
+            "prevalence": 0.020199999834100407
+          },
+          "long_view": {
+            "auc": 0.7203901849665459,
+            "average_precision": 0.5466574836448271,
+            "bce": 0.5733548800150553,
+            "prevalence": 0.3386777738730113
+          }
+        },
+        "macro_bce": 0.4251043349504471
+      },
+      "later_standard": {
+        "tasks": {
+          "is_click": {
+            "bce": 0.6426444474190629,
+            "auc": 0.6861282770773733,
+            "average_precision": 0.6055364632625753
+          },
+          "is_like": {
+            "bce": 0.07224511311827177,
+            "auc": 0.7846051614449476,
+            "average_precision": 0.1222359503498999
+          },
+          "long_view": {
+            "bce": 0.5759244611829831,
+            "auc": 0.6941548820701107,
+            "average_precision": 0.4794700369116785
+          }
+        },
+        "macro_bce": 0.43027134057343924
+      },
+      "fixed_budget_cascade": {
+        "tasks": {
+          "is_click": {
+            "bce": 0.6359061326560084,
+            "auc": 0.6885782589192225,
+            "average_precision": 0.6142504610056062
+          },
+          "is_like": {
+            "bce": 0.07021752988847359,
+            "auc": 0.7920397233585148,
+            "average_precision": 0.15060076776047474
+          },
+          "long_view": {
+            "bce": 0.5703101339423887,
+            "auc": 0.6968485636877596,
+            "average_precision": 0.48839571560099654
+          }
+        },
+        "macro_bce": 0.4254779321622903,
+        "calls": 11818,
+        "upgrade_precision": 0.48287922378293,
+        "oracle_gain_recovered": 0.12326782682545318,
+        "bce_saved_vs_E1": 0.0047934084111489654
+      }
+    },
+    "product": {
+      "dense_parameters": 5315,
+      "total_parameters": 601994,
+      "cpu": {
+        "1": {
+          "p50_us": 208.0,
+          "p95_us": 251.4
+        },
+        "1024": {
+          "p50_us": 933.0,
+          "p95_us": 1079.955
+        }
+      },
+      "early_test": {
+        "tasks": {
+          "is_click": {
+            "auc": 0.7167595803959368,
+            "average_precision": 0.6714514086815888,
+            "bce": 0.6192284425099691,
+            "prevalence": 0.46970000863075256
+          },
+          "is_like": {
+            "auc": 0.822971602889366,
+            "average_precision": 0.19929663309348328,
+            "bce": 0.08007351557413737,
+            "prevalence": 0.020199999834100407
+          },
+          "long_view": {
+            "auc": 0.7209096392637365,
+            "average_precision": 0.5475680102098444,
+            "bce": 0.5730116168657938,
+            "prevalence": 0.3386777738730113
+          }
+        },
+        "macro_bce": 0.4241045249833001
+      },
+      "later_standard": {
+        "tasks": {
+          "is_click": {
+            "bce": 0.6415584125916856,
+            "auc": 0.6873351220142283,
+            "average_precision": 0.6079517235482647
+          },
+          "is_like": {
+            "bce": 0.07154056320585664,
+            "auc": 0.7943671043217692,
+            "average_precision": 0.12951975038590754
+          },
+          "long_view": {
+            "bce": 0.5751315060530402,
+            "auc": 0.6955399364010566,
+            "average_precision": 0.4814229530214869
+          }
+        },
+        "macro_bce": 0.4294101606168608,
+        "delta_bce_vs_original_ci95": [
+          -0.0013059352790294311,
+          -0.0004184160678242355
+        ],
+        "delta_bce_vs_wide_ci95": [
+          -0.0008828438756795313,
+          -7.000909603528393e-05
+        ]
+      },
+      "fixed_budget_cascade": {
+        "tasks": {
+          "is_click": {
+            "bce": 0.6350775225791617,
+            "auc": 0.6896839758060123,
+            "average_precision": 0.6155382334781637
+          },
+          "is_like": {
+            "bce": 0.06999168661163321,
+            "auc": 0.8006168659205223,
+            "average_precision": 0.1505924056122945
+          },
+          "long_view": {
+            "bce": 0.5696140636184239,
+            "auc": 0.6980314712940238,
+            "average_precision": 0.4895581812849465
+          }
+        },
+        "macro_bce": 0.4248944242697396,
+        "calls": 11818,
+        "upgrade_precision": 0.4963614824843459,
+        "oracle_gain_recovered": 0.11616894068723535,
+        "bce_saved_vs_E1": 0.004515736347121195,
+        "delta_bce_vs_original_ci95": [
+          -0.0009479190789612775,
+          -0.00019714065535287212
+        ],
+        "delta_bce_vs_wide_ci95": [
+          -0.000889533335602652,
+          -6.425253974854979e-05
+        ]
+      }
+    },
+    "wide_no_product": {
+      "dense_parameters": 5331,
+      "total_parameters": 602010,
+      "cpu": {
+        "1": {
+          "p50_us": 204.1,
+          "p95_us": 243.49499999999992
+        },
+        "1024": {
+          "p50_us": 916.6,
+          "p95_us": 1090.29
+        }
+      },
+      "early_test": {
+        "tasks": {
+          "is_click": {
+            "auc": 0.7162817340383658,
+            "average_precision": 0.6705424138886175,
+            "bce": 0.6197076638539633,
+            "prevalence": 0.46970000863075256
+          },
+          "is_like": {
+            "auc": 0.8129665802639291,
+            "average_precision": 0.19453288614481815,
+            "bce": 0.08099634697039922,
+            "prevalence": 0.020199999834100407
+          },
+          "long_view": {
+            "auc": 0.7210158791733622,
+            "average_precision": 0.5473672664601811,
+            "bce": 0.572752316792806,
+            "prevalence": 0.3386777738730113
+          }
+        },
+        "macro_bce": 0.4244854425390562
+      },
+      "later_standard": {
+        "tasks": {
+          "is_click": {
+            "bce": 0.6422708640591547,
+            "auc": 0.686496854741566,
+            "average_precision": 0.6063403607285386
+          },
+          "is_like": {
+            "bce": 0.07145691506649719,
+            "auc": 0.7904923933852592,
+            "average_precision": 0.12541552381663357
+          },
+          "long_view": {
+            "bce": 0.5758997669762608,
+            "auc": 0.6944862275564607,
+            "average_precision": 0.4799911252514275
+          }
+        },
+        "macro_bce": 0.4298758487006376,
+        "delta_bce_vs_original_ci95": [
+          -0.000809704912623192,
+          3.4359609682010146e-05
+        ]
+      },
+      "fixed_budget_cascade": {
+        "tasks": {
+          "is_click": {
+            "bce": 0.6357758688140142,
+            "auc": 0.6889478599801256,
+            "average_precision": 0.616232026214203
+          },
+          "is_like": {
+            "bce": 0.07000900676424357,
+            "auc": 0.7952132550436148,
+            "average_precision": 0.14999865582120744
+          },
+          "long_view": {
+            "bce": 0.5703236793513142,
+            "auc": 0.6971820944081398,
+            "average_precision": 0.48920474808478265
+          }
+        },
+        "macro_bce": 0.4253695183098573,
+        "calls": 11818,
+        "upgrade_precision": 0.49856151633102047,
+        "oracle_gain_recovered": 0.11442784416078106,
+        "bce_saved_vs_E1": 0.0045063303907802625,
+        "delta_bce_vs_original_ci95": [
+          -0.0005529555883157679,
+          0.0003486160991740604
+        ]
+      }
+    }
+  }
+}

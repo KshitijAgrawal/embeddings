@@ -1,0 +1,465 @@
+{
+  "fresh_rows": 60000,
+  "fresh_first_ms": 1651670170076,
+  "fresh_last_ms": 1652025123404,
+  "fresh_fingerprint": "ba5276c25cab779b92419dfd38da9a97936bf367471b254fbeb6dec742a61424",
+  "fresh_positive_counts": {
+    "is_click": 10890,
+    "is_like": 279,
+    "long_view": 5329
+  },
+  "fresh_overlap_removed_from_eligible_pool": 0,
+  "development_roles": {
+    "controller_train": {
+      "rows": 177270,
+      "first_ms": 1650556331973,
+      "last_ms": 1651403444989
+    },
+    "controller_validation": {
+      "rows": 59090,
+      "first_ms": 1651403448025,
+      "last_ms": 1651670163948
+    },
+    "final_test": {
+      "rows": 59090,
+      "first_ms": 1651670165053,
+      "last_ms": 1652025130564
+    }
+  },
+  "quality": [
+    {
+      "cohort": "random_fresh",
+      "model": "boosted_5",
+      "task": "is_click",
+      "interactions": 60000.0,
+      "rank_correlation": 0.197983292472,
+      "fixed_coverage_bce_gain": 0.025802884695,
+      "fixed_coverage_oracle_gain": 0.072993844928,
+      "fixed_coverage_oracle_fraction": 0.343375971041,
+      "validation_threshold_coverage": 0.177522222222,
+      "validation_threshold_bce_gain": 0.024323781801
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "boosted_5",
+      "task": "is_like",
+      "interactions": 60000.0,
+      "rank_correlation": 0.226014342236,
+      "fixed_coverage_bce_gain": 0.005661191303,
+      "fixed_coverage_oracle_gain": 0.013363753722,
+      "fixed_coverage_oracle_fraction": 0.423770293865,
+      "validation_threshold_coverage": 0.244144444444,
+      "validation_threshold_bce_gain": 0.00627539338
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "boosted_5",
+      "task": "long_view",
+      "interactions": 60000.0,
+      "rank_correlation": 0.239221060386,
+      "fixed_coverage_bce_gain": 0.022156472953,
+      "fixed_coverage_oracle_gain": 0.058084266461,
+      "fixed_coverage_oracle_fraction": 0.372218775193,
+      "validation_threshold_coverage": 0.178961111111,
+      "validation_threshold_bce_gain": 0.021388046886
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "linear_5",
+      "task": "is_click",
+      "interactions": 60000.0,
+      "rank_correlation": 0.220255591353,
+      "fixed_coverage_bce_gain": 0.023834197885,
+      "fixed_coverage_oracle_gain": 0.072993844928,
+      "fixed_coverage_oracle_fraction": 0.315747778266,
+      "validation_threshold_coverage": 0.164566666667,
+      "validation_threshold_bce_gain": 0.02178829276
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "linear_5",
+      "task": "is_like",
+      "interactions": 60000.0,
+      "rank_correlation": 0.205301776458,
+      "fixed_coverage_bce_gain": 0.00444362088,
+      "fixed_coverage_oracle_gain": 0.013363753722,
+      "fixed_coverage_oracle_fraction": 0.326824951228,
+      "validation_threshold_coverage": 0.212811111111,
+      "validation_threshold_bce_gain": 0.004892111663
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "linear_5",
+      "task": "long_view",
+      "interactions": 60000.0,
+      "rank_correlation": 0.246759147582,
+      "fixed_coverage_bce_gain": 0.016438911914,
+      "fixed_coverage_oracle_gain": 0.058084266461,
+      "fixed_coverage_oracle_fraction": 0.269346534742,
+      "validation_threshold_coverage": 0.154327777778,
+      "validation_threshold_bce_gain": 0.014742382057
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "linear_53",
+      "task": "is_click",
+      "interactions": 60000.0,
+      "rank_correlation": 0.193607773467,
+      "fixed_coverage_bce_gain": 0.021149042363,
+      "fixed_coverage_oracle_gain": 0.072993844928,
+      "fixed_coverage_oracle_fraction": 0.278955398958,
+      "validation_threshold_coverage": 0.165677777778,
+      "validation_threshold_bce_gain": 0.020187838157
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "linear_53",
+      "task": "is_like",
+      "interactions": 60000.0,
+      "rank_correlation": 0.078192564995,
+      "fixed_coverage_bce_gain": 0.00312046838,
+      "fixed_coverage_oracle_gain": 0.013363753722,
+      "fixed_coverage_oracle_fraction": 0.23605795887,
+      "validation_threshold_coverage": 0.182033333333,
+      "validation_threshold_bce_gain": 0.003042382015
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "linear_53",
+      "task": "long_view",
+      "interactions": 60000.0,
+      "rank_correlation": 0.236628900523,
+      "fixed_coverage_bce_gain": 0.017562311254,
+      "fixed_coverage_oracle_gain": 0.058084266461,
+      "fixed_coverage_oracle_fraction": 0.292520891704,
+      "validation_threshold_coverage": 0.174972222222,
+      "validation_threshold_bce_gain": 0.016677304201
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "tiny_5",
+      "task": "is_click",
+      "interactions": 60000.0,
+      "rank_correlation": 0.210211129929,
+      "fixed_coverage_bce_gain": 0.025775833684,
+      "fixed_coverage_oracle_gain": 0.072993844928,
+      "fixed_coverage_oracle_fraction": 0.342757067114,
+      "validation_threshold_coverage": 0.173727777778,
+      "validation_threshold_bce_gain": 0.02411719114
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "tiny_5",
+      "task": "is_like",
+      "interactions": 60000.0,
+      "rank_correlation": 0.34871705293,
+      "fixed_coverage_bce_gain": 0.005819757809,
+      "fixed_coverage_oracle_gain": 0.013363753722,
+      "fixed_coverage_oracle_fraction": 0.438135159321,
+      "validation_threshold_coverage": 0.243927777778,
+      "validation_threshold_bce_gain": 0.006269376696
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "tiny_5",
+      "task": "long_view",
+      "interactions": 60000.0,
+      "rank_correlation": 0.263310128453,
+      "fixed_coverage_bce_gain": 0.022087409943,
+      "fixed_coverage_oracle_gain": 0.058084266461,
+      "fixed_coverage_oracle_fraction": 0.371368178388,
+      "validation_threshold_coverage": 0.178888888889,
+      "validation_threshold_bce_gain": 0.02118780115
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "tiny_53",
+      "task": "is_click",
+      "interactions": 60000.0,
+      "rank_correlation": 0.176365950565,
+      "fixed_coverage_bce_gain": 0.019633491148,
+      "fixed_coverage_oracle_gain": 0.072993844928,
+      "fixed_coverage_oracle_fraction": 0.259171241637,
+      "validation_threshold_coverage": 0.200222222222,
+      "validation_threshold_bce_gain": 0.02052743106
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "tiny_53",
+      "task": "is_like",
+      "interactions": 60000.0,
+      "rank_correlation": 0.05178545715,
+      "fixed_coverage_bce_gain": 0.003452235114,
+      "fixed_coverage_oracle_gain": 0.013363753722,
+      "fixed_coverage_oracle_fraction": 0.258265788116,
+      "validation_threshold_coverage": 0.196344444444,
+      "validation_threshold_bce_gain": 0.003448145402
+    },
+    {
+      "cohort": "random_fresh",
+      "model": "tiny_53",
+      "task": "long_view",
+      "interactions": 60000.0,
+      "rank_correlation": 0.240908995072,
+      "fixed_coverage_bce_gain": 0.018848144608,
+      "fixed_coverage_oracle_gain": 0.058084266461,
+      "fixed_coverage_oracle_fraction": 0.316969700236,
+      "validation_threshold_coverage": 0.201594444444,
+      "validation_threshold_bce_gain": 0.019210374708
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "boosted_5",
+      "task": "is_click",
+      "interactions": 59090.0,
+      "rank_correlation": 0.00865808705,
+      "fixed_coverage_bce_gain": 0.007671011824,
+      "fixed_coverage_oracle_gain": 0.063173051019,
+      "fixed_coverage_oracle_fraction": 0.122100150564,
+      "validation_threshold_coverage": 0.194099396401,
+      "validation_threshold_bce_gain": 0.007525811025
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "boosted_5",
+      "task": "is_like",
+      "interactions": 59090.0,
+      "rank_correlation": 0.147511763462,
+      "fixed_coverage_bce_gain": 0.003192226626,
+      "fixed_coverage_oracle_gain": 0.016034564196,
+      "fixed_coverage_oracle_fraction": 0.198446856432,
+      "validation_threshold_coverage": 0.197895865065,
+      "validation_threshold_bce_gain": 0.003176814307
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "boosted_5",
+      "task": "long_view",
+      "interactions": 59090.0,
+      "rank_correlation": 0.054647595869,
+      "fixed_coverage_bce_gain": 0.005837501932,
+      "fixed_coverage_oracle_gain": 0.056859662578,
+      "fixed_coverage_oracle_fraction": 0.103636641397,
+      "validation_threshold_coverage": 0.191769616968,
+      "validation_threshold_bce_gain": 0.005731547068
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "linear_5",
+      "task": "is_click",
+      "interactions": 59090.0,
+      "rank_correlation": 0.032492800263,
+      "fixed_coverage_bce_gain": 0.006921223333,
+      "fixed_coverage_oracle_gain": 0.063173051019,
+      "fixed_coverage_oracle_fraction": 0.110552722641,
+      "validation_threshold_coverage": 0.191730129181,
+      "validation_threshold_bce_gain": 0.006678821845
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "linear_5",
+      "task": "is_like",
+      "interactions": 59090.0,
+      "rank_correlation": 0.142444872866,
+      "fixed_coverage_bce_gain": 0.002341682944,
+      "fixed_coverage_oracle_gain": 0.016034564196,
+      "fixed_coverage_oracle_fraction": 0.14460937467,
+      "validation_threshold_coverage": 0.191301404637,
+      "validation_threshold_bce_gain": 0.002325869427
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "linear_5",
+      "task": "long_view",
+      "interactions": 59090.0,
+      "rank_correlation": 0.074118038346,
+      "fixed_coverage_bce_gain": 0.004733345432,
+      "fixed_coverage_oracle_gain": 0.056859662578,
+      "fixed_coverage_oracle_fraction": 0.084479144341,
+      "validation_threshold_coverage": 0.196953799289,
+      "validation_threshold_bce_gain": 0.004663418173
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "linear_53",
+      "task": "is_click",
+      "interactions": 59090.0,
+      "rank_correlation": 0.029267824279,
+      "fixed_coverage_bce_gain": 0.007139767107,
+      "fixed_coverage_oracle_gain": 0.063173051019,
+      "fixed_coverage_oracle_fraction": 0.113852776084,
+      "validation_threshold_coverage": 0.191380380211,
+      "validation_threshold_bce_gain": 0.006991155304
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "linear_53",
+      "task": "is_like",
+      "interactions": 59090.0,
+      "rank_correlation": 0.0823839042,
+      "fixed_coverage_bce_gain": 0.002382484222,
+      "fixed_coverage_oracle_gain": 0.016034564196,
+      "fixed_coverage_oracle_fraction": 0.146901756842,
+      "validation_threshold_coverage": 0.195487110058,
+      "validation_threshold_bce_gain": 0.002377596294
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "linear_53",
+      "task": "long_view",
+      "interactions": 59090.0,
+      "rank_correlation": 0.069230357494,
+      "fixed_coverage_bce_gain": 0.004915430423,
+      "fixed_coverage_oracle_gain": 0.056859662578,
+      "fixed_coverage_oracle_fraction": 0.087489023912,
+      "validation_threshold_coverage": 0.194499915383,
+      "validation_threshold_bce_gain": 0.004762554469
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "tiny_5",
+      "task": "is_click",
+      "interactions": 59090.0,
+      "rank_correlation": 0.01239212871,
+      "fixed_coverage_bce_gain": 0.007259134552,
+      "fixed_coverage_oracle_gain": 0.063173051019,
+      "fixed_coverage_oracle_fraction": 0.115775248066,
+      "validation_threshold_coverage": 0.189637276471,
+      "validation_threshold_bce_gain": 0.007136001399
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "tiny_5",
+      "task": "is_like",
+      "interactions": 59090.0,
+      "rank_correlation": 0.299562965732,
+      "fixed_coverage_bce_gain": 0.003031881925,
+      "fixed_coverage_oracle_gain": 0.016034564196,
+      "fixed_coverage_oracle_fraction": 0.188593981208,
+      "validation_threshold_coverage": 0.191854233655,
+      "validation_threshold_bce_gain": 0.002949141617
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "tiny_5",
+      "task": "long_view",
+      "interactions": 59090.0,
+      "rank_correlation": 0.057948551479,
+      "fixed_coverage_bce_gain": 0.005418513308,
+      "fixed_coverage_oracle_gain": 0.056859662578,
+      "fixed_coverage_oracle_fraction": 0.096219778469,
+      "validation_threshold_coverage": 0.189084447453,
+      "validation_threshold_bce_gain": 0.005311000075
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "tiny_53",
+      "task": "is_click",
+      "interactions": 59090.0,
+      "rank_correlation": 0.016371705389,
+      "fixed_coverage_bce_gain": 0.007456380154,
+      "fixed_coverage_oracle_gain": 0.063173051019,
+      "fixed_coverage_oracle_fraction": 0.118824935355,
+      "validation_threshold_coverage": 0.193343487336,
+      "validation_threshold_bce_gain": 0.007318570356
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "tiny_53",
+      "task": "is_like",
+      "interactions": 59090.0,
+      "rank_correlation": 0.062522736055,
+      "fixed_coverage_bce_gain": 0.002229231761,
+      "fixed_coverage_oracle_gain": 0.016034564196,
+      "fixed_coverage_oracle_fraction": 0.137909748888,
+      "validation_threshold_coverage": 0.195109155525,
+      "validation_threshold_bce_gain": 0.002218836329
+    },
+    {
+      "cohort": "standard_reused",
+      "model": "tiny_53",
+      "task": "long_view",
+      "interactions": 59090.0,
+      "rank_correlation": 0.057738661788,
+      "fixed_coverage_bce_gain": 0.005746690489,
+      "fixed_coverage_oracle_gain": 0.056859662578,
+      "fixed_coverage_oracle_fraction": 0.101980155905,
+      "validation_threshold_coverage": 0.194302476448,
+      "validation_threshold_bce_gain": 0.005661786111
+    }
+  ],
+  "cpu": [
+    {
+      "model": "E1_only",
+      "batch_size": 1,
+      "cpu_us_per_batch": 161.05,
+      "parameters": 0.0
+    },
+    {
+      "model": "E1_only",
+      "batch_size": 1024,
+      "cpu_us_per_batch": 524.0,
+      "parameters": 0.0
+    },
+    {
+      "model": "boosted_5",
+      "batch_size": 1,
+      "cpu_us_per_batch": 4089.6,
+      "parameters": null
+    },
+    {
+      "model": "boosted_5",
+      "batch_size": 1024,
+      "cpu_us_per_batch": 8069.8,
+      "parameters": null
+    },
+    {
+      "model": "linear_5",
+      "batch_size": 1,
+      "cpu_us_per_batch": 322.85,
+      "parameters": 18.0
+    },
+    {
+      "model": "linear_5",
+      "batch_size": 1024,
+      "cpu_us_per_batch": 725.75,
+      "parameters": 18.0
+    },
+    {
+      "model": "linear_53",
+      "batch_size": 1,
+      "cpu_us_per_batch": 351.55,
+      "parameters": 162.0
+    },
+    {
+      "model": "linear_53",
+      "batch_size": 1024,
+      "cpu_us_per_batch": 916.7,
+      "parameters": 162.0
+    },
+    {
+      "model": "tiny_5",
+      "batch_size": 1,
+      "cpu_us_per_batch": 379.15,
+      "parameters": 147.0
+    },
+    {
+      "model": "tiny_5",
+      "batch_size": 1024,
+      "cpu_us_per_batch": 809.35,
+      "parameters": 147.0
+    },
+    {
+      "model": "tiny_53",
+      "batch_size": 1,
+      "cpu_us_per_batch": 391.55,
+      "parameters": 915.0
+    },
+    {
+      "model": "tiny_53",
+      "batch_size": 1024,
+      "cpu_us_per_batch": 916.7,
+      "parameters": 915.0
+    }
+  ]
+}

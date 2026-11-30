@@ -1,0 +1,16 @@
+seeds: [42, 43, 44]
+experts:
+  E1: small_mlp
+  E2: richer_pooling
+  E3: richer_attention
+expert_training_rows: 420000
+early_sample_rows: 200000
+extra_training_rows: 280000
+late_train_fraction: 0.60
+late_validation_end_fraction: 0.80
+oracle:
+  penalty_min: 0.0001
+  penalty_max: 10.0
+  penalty_points: 31
+controller:
+  validation_upgrade_fraction: 0.20
