@@ -1,0 +1,236 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.74in,top=0.77in,bottom=0.78in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,booktabs,array,multirow,graphicx}
+\usepackage{xcolor,hyperref,enumitem,balance}
+\usepackage{caption}
+\hypersetup{colorlinks=true,urlcolor=blue!55!black,linkcolor=blue!55!black,citecolor=blue!55!black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\columnsep}{.27in}
+\setlength{\parindent}{.9em}
+\newcommand{\comp}{\textsc{Compact}}
+\newcommand{\rich}{\textsc{E3}}
+\newcommand{\bce}{\mathrm{BCE}}
+\newcommand{\head}[1]{\noindent\textbf{#1.}\enspace}
+\title{\vspace{-1.4em}\textbf{You Could Have Your Cake and Eat It Too:}\\[3pt]\large Predicting the Value of Heterogeneous Computation for Multi-Task Recommendation}
+\author{Author(s) to be confirmed\\\small Living research manuscript --- exploratory offline evaluation}
+\date{30 November 2026 --- Checkpoint v1.3 (not peer reviewed)}
+\begin{document}
+\twocolumn[
+\maketitle
+\vspace{-1.2em}
+\begin{abstract}
+Richer recommendation architectures use interaction histories and candidate-aware attention to predict multiple outcomes, but their computational advantage need not be uniform across requests. We study whether lightweight controllers can exploit complementary behavior between inexpensive and expensive experts, potentially reducing inference latency while improving predictive quality relative to uniformly executing the rich expert. We compare a product-enhanced ID multilayer perceptron, a compact multitask predictor with causal aggregate statistics, a pooled-history model, and a history-attention expert on KuaiRand-Pure click, like, and long-view labels. Controllers are supervised by out-of-sample, per-task differences in calibrated binary cross-entropy (BCE) and instantiated as either cascades or direct pre-expert routers. Calibration is consequential: on reused randomized-exposure requests, compact and attention models attain macro BCE 0.36719 and 0.35880 after matched post-hoc calibration, respectively, whereas raw predictions reverse their apparent ordering. A 717-parameter shared gain router executing the compact predictor first and invoking attention for 40\% of requests attains macro BCE 0.35729 at 6.70 ms per 1,024 requests, versus 0.35880 at 8.82 ms for always-attention in the same CPU benchmark. However, the routed policy misses the randomized like-BCE tolerance by 0.00010 on the seed mean and passes the complete like guardrails in only two of three seeds. Task-wise score replacement offers distribution-dependent gains, and selective attention-head execution proves slower than full-head execution in our implementations. We therefore present a measured quality--latency study and its failure modes, not a claim of task-safe or temporally confirmed Pareto dominance. The results motivate studying \emph{predictable conditional complementarity} together with real execution costs, instead of assuming that expert diversity or fewer activated heads automatically provides benefit.
+\end{abstract}
+\vspace{.7em}
+\noindent\textbf{Keywords:} multi-task recommendation; conditional inference; heterogeneous experts; learning to defer; latency-aware routing; probability calibration; KuaiRand-Pure
+\vspace{.9em}
+]
+\section{Introduction}
+A multi-task short-video recommender predicts several outcomes for a user--video pair: click, like, and long view. Rich user-history encoders can provide more information than cheap ID representations or aggregate behavioral profiles, but the incremental value of that information is input- and task-dependent. Uniform use of the strongest standalone model spends rich-computation cost even where simpler predictions are preferable.
+
+The resulting question is not simply whether a model can be sparsified. We study whether a small controller can predict the \emph{marginal predictive value} of a heterogeneous expert using cheaper information, and translate that prediction into a superior quality--latency trade-off. Our experts differ in feature acquisition, architectural inductive bias, and execution cost: product ID embeddings, behavioral aggregates, pooled event history, and candidate-conditioned attention.
+
+Related work already demonstrates adaptive model selection, sparse multi-task gates, and the possibility of better accuracy at lower serving cost; these outcomes are not novel in isolation \cite{mmoe,smes,mozannar,frugalgpt}. Our empirical emphasis is on measurable complementarity across dissimilar recommendation experts, the distinction between direct routing and cascaded decisions, and the reality that the most granular computation is not always the fastest.
+
+\head{Contributions and status} This working manuscript provides (1) an auditable comparison of heterogeneous standalone experts and the effect of matched calibration; (2) a per-task signed-loss-gain routing protocol with matched-call controls; (3) direct-versus-cascade and linear-versus-nonlinear routing comparisons; and (4) negative tests of task-wise output selection and head-level execution, including a capacity-matched shared-versus-independent-head ablation. The experiments use repeatedly inspected cohorts, so these are exploratory observations rather than independent confirmatory evidence.
+
+\section{Related Work}
+\head{Multi-task experts} Multi-gate mixture-of-experts (MMoE) \cite{mmoe} uses task-specific gates, and SMES \cite{smes} studies sparse selection and shared execution for multi-task recommendation. Neither task-dependent expert choice nor higher accuracy at lower inference cost is a new general result. Our question is narrower: whether cheap, independently trained predictors with dissimilar feature requirements can serve as \emph{alternatives} to an expensive history model, rather than only as internal sparse modules.
+
+\head{Routing and deferral} Stacked generalization uses predictions of base learners to train downstream decisions \cite{wolpert}. Learning to defer and cost-sensitive model selection are established \cite{mozannar,frugalgpt}. We do not propose signed-BCE supervision or cascades as concepts without precedent. We evaluate their practical interactions with sparse labels, calibration, feature lookups, CPU batching, and constrained per-task quality.
+
+\head{Evaluation distribution} KuaiRand \cite{kuairand} includes standard-policy and randomized-exposure logs. These distributions differ in exposure and label prevalence. Randomized exposure should not be interpreted as production-policy test data or as an untouched future period.
+
+\section{Problem Formulation}
+Let $x=(u,v,\tau)$ be a user--video interaction and $t\in\mathcal{T}=\{c,l,w\}$ index click, like, and long view. Expert $e$ produces a logit $z_{e,t}(x)$. We fit task-specific affine calibrators on separate development requests:
+\begin{equation}
+  p_{e,t}(x)=\sigma\!\left(a_{e,t}z_{e,t}(x)+b_{e,t}\right).
+\end{equation}
+For label $y_t\in\{0,1\}$, let $\ell_{e,t}(x)$ be the Bernoulli negative log likelihood and let the observed benefit of choosing rich expert $r$ over cheap expert $q$ be
+\begin{equation}
+ \Delta_t(x)=\ell_{q,t}(x)-\ell_{r,t}(x),\quad
+ \widehat{\boldsymbol{\Delta}}(x)=g_\theta(\phi(x))\in\mathbb R^3.
+ \label{eq:gain}
+\end{equation}
+Positive gain favors $r$. The router sees only cheap features $\phi(x)$ at serving time, not labels or rich-expert outputs. Its ideal prediction is the \emph{conditional expected} loss difference, not the unobservable realized win for a single request. In the principal Compact--E3 experiments, separate per-task gains are standardized before regression and transformed back into BCE units for decisions.
+
+A whole-request policy uses one expert's output for all three tasks. A task-wise assignment may select a different prediction source for each task; its cost depends on the union of executed expert components and associated feature-gather and dispatch work. Our principal score is macro BCE,
+\begin{equation}
+  \mathcal L(\pi)=\frac{1}{3|\mathcal D|}\sum_{x\in\mathcal D}\sum_{t\in\mathcal T}
+  \ell\big(p_{\pi(x,t),t}(x),y_t\big).
+\end{equation}
+The target trade-off is low $\mathcal L(\pi)$ and measured batch latency, subject to task guardrails. Like BCE must not exceed calibrated always-E3 like BCE by 0.001; like average precision (AP) must not fall more than 0.005. We report both mean task metrics and the number of seeds passing both constraints.
+
+\head{Label-aware oracle} For diagnostics, an oracle may select the better expert(s) using the true outcome after the fact. Its gain is an unattainable hindsight upper bound on the benefit obtainable with the action set and call budget; it is not a fair deployable baseline. Percentages of oracle gain are not comparable unless the expert pool, permitted actions, calibration, and cost budget also match.
+
+\section{Models and Decision Policies}
+\subsection{Heterogeneous predictors}
+All expert-training experiments follow the documented early-log protocol. Product E1 uses two 16-dimensional ID embeddings and their elementwise product, followed by a shared $48\!\rightarrow\!64\!\rightarrow\!32\!\rightarrow\!3$ MLP. The \comp{} predictor adds eight causal aggregate inputs---prior count plus smoothed click, like, and long-view rates for each user and video---using a $56\!\rightarrow\!64\!\rightarrow\!32\!\rightarrow\!3$ MLP. It does not read an event sequence. E2 uses pooled event-level history. \rich{} uses richer history features and candidate-conditioned, task-specific attention over up to 40 prior events. Causal feature cutoffs enforce a 30-minute outcome-availability embargo and a frozen serving store. Rich models and the compact expert are independently fitted, not jointly optimized as one MoE.
+
+\subsection{Controllers}
+The calibrated \comp{} cascade computes the compact three-task predictions first. The original linear head receives three calibrated logits, two seen-ID flags, and eight aggregate statistics ($13\!\rightarrow\!3$, 42 parameters). A Tiny 5 MLP uses the logits and flags ($5\!\rightarrow\!16\!\rightarrow\!3$, 147 parameters). Tiny 13 adds the aggregates ($13\!\rightarrow\!16\!\rightarrow\!3$, 275 parameters). A wider shared control uses $13\!\rightarrow\!42\!\rightarrow\!3$ (717 parameters), closely matching three independent $13\!\rightarrow\!16\!\rightarrow\!1$ networks (723 parameters).
+
+The direct Embedding 59 controller chooses an expert before either prediction MLP executes. Its 59 inputs comprise eleven inexpensive context values, frozen compact user and video embeddings (16 each), and their elementwise product (16). A $59\!\rightarrow\!16\!\rightarrow\!3$ head predicts per-task gain; the selected expert is executed once. This direct decision requires embedding lookups, which are included in its measured serving cost. Cascade and direct are different points in the same design space: the former observes cheap-expert predictions, whereas the latter may skip that predictor on upgraded requests.
+
+\subsection{Whole-request versus task-aware actions}
+For whole-request replacement, a selected request uses all three calibrated E3 predictions. Macro ranking selects by the mean of predicted per-task gains; max ranking uses the largest positive predicted task gain. For task-wise replacement, a request is selected by max ranking, E3 executes once, and its calibrated output replaces compact only for tasks with positive predicted gain. Selective \emph{execution} attempts to compute only marked E3 attention heads; the same output mask can instead be applied after full batched E3 execution. These definitions separate request selection, output selection, and executed computation.
+
+\section{Experimental Protocol}
+\subsection{Data and isolation}
+KuaiRand-Pure early standard-policy interactions from April 8--21 are used to train the experts (420,000 fitting examples and a 30,000-row chronological validation protocol per seed). Later April 22--May 8 standard-policy logs supply 177,270 controller-training, 59,090 controller-validation, and 59,090 held-out standard interactions; a deterministic sample of 60,000 randomized-exposure interactions is evaluated separately. Seeds 42--44 retrain models over shared cohort definitions. Controller training uses expert predictions on separate later interactions, not the expert-fitting rows. The original studies documented history cutoffs and source-key exclusions, but the later cohorts have been \emph{reused} through Experiments 007--010. All present observations therefore require a later locked-period replication.
+
+\subsection{Calibration and measurement}
+Matched post-hoc affine per-task logit calibration uses the same 177,270 controller-training requests for both \comp{} and \rich{}, with frozen expert checkpoints. The router learns differences of \emph{calibrated} per-example BCE. Earlier Experiments 007--009 compared \emph{raw} expert probabilities and must not be quantitatively pooled with the calibrated Experiment 010 frontier. CPU batch-p50 is measured per 1,024 requests with local feature preparation, router, execution and writeback; single-request p95 is also reported. Measurements from different benchmark sessions are not treated as paired speed comparisons. These timings exclude network, queueing, remote feature stores, GPU costs and cloud billing.
+
+\subsection{Comparisons and inference restrictions}
+Matched-call routing budgets use 5, 10, 20 or 40\% E3 calls, with learned versus random request selection and a label-aware oracle reported separately. Full-score and task-wise actions are evaluated on the \emph{same selected request mask} where noted. Thresholds for live routing are selected on chronological controller validation; offline held-out cohort-wide ranking is a diagnostic and is not equivalent to an independently served threshold policy. We report seed means for BCE, medians of per-seed timing medians, paired user-cluster uncertainty when supplied, and task-level guardrail pass counts.
+
+\section{Results}
+\subsection{Calibration changes the strongest baseline}
+\begin{table}[t]
+\centering\small
+\caption{Exp010 standalone expert comparison. All metrics are on reused requests; CPU values are randomized batch p50 in the calibration benchmark session. Rows are not a matched-calibration comparison unless both have the same post-hoc treatment.}
+\label{tab:calibration}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lrrr}
+\toprule
+Expert & Standard BCE & Random BCE & ms/1k\\
+\midrule
+Raw Compact & .42549 & .38778 & 1.70\\
+Calibrated Compact & .42003 & .36719 & \textbf{1.91}\\
+Raw E3 & .42389 & .39474 & 11.67\\
+Calibrated E3 & \textbf{.41768} & \textbf{.35880} & 11.98\\
+\bottomrule
+\end{tabular}
+\end{table}
+Raw Compact beats raw E3 on randomized macro BCE (.38778 versus .39474), but once both receive matched calibration, E3 is superior on both standard (.41768 versus .42003) and randomized (.35880 versus .36719) traffic. Calibration is therefore essential to any claim about router superiority. Compact retains a large serving advantage: 1.91 versus 11.98 ms in the same standalone benchmark. The randomized like-BCE comparison is .03898 (compact) versus .03223 (E3), motivating selective rich-history invocation.
+
+\subsection{Past raw-routing evidence, reinterpreted}
+Experiments 007--009 established that frozen cheap embeddings and product terms can predict some E3-beneficial upgrades. At exactly 20\% randomized E3 calls in Exp009, the original-vector direct router recovers 41.7\% of a raw-BCE label-aware oracle's gain, while the product-vector direct router recovers 47.0\% and reaches raw macro BCE .38108. Product E1 also improves as a standalone cheap model versus a width-matched no-product control. These are useful architectural ablations, \emph{not} evidence of dominance over calibrated E3. Experiment 008's frozen shared hidden-state head performed worse than the separate cascade head; joint training or early-exit branching was not tested.
+
+\subsection{Calibration-aware gain prediction}
+\begin{table}[t]
+\centering\small
+\caption{Exp010 randomized, 20\% E3 full-upgrade budget. Same calibrated experts and held-out cohort. Batch latency from the Phase-6 session.}
+\label{tab:routers20}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrr}
+\toprule
+Policy & Helpful calls & Macro BCE & ms/1k\\
+\midrule
+Random upgrade & 55.1\% & .36552 & 6.71\\
+Linear 13 cascade & 54.9\% & .36588 & 6.39\\
+Tiny 5 cascade & 61.4\% & .36326 & 7.26\\
+Tiny 13 cascade & \textbf{68.7\%} & .36007 & \textbf{7.05}\\
+Direct Embedding 59 & 67.8\% & \textbf{.35973} & 8.60\\
+\bottomrule
+\end{tabular}
+\end{table}
+The original 42-parameter linear router adds 0.47 ms per 1,024 randomized requests before E3 calls (including inputs and cutoff), while prepared-input score-and-cutoff adds 0.14 ms. At 20\% coverage the linear head is essentially tied with random on beneficial-call precision and performs slightly worse on net macro BCE. Nonlinear Tiny 13 improves helpful-call precision to 68.7\% at fixed call count; the direct embedding router yields slightly better macro BCE at higher batch latency. On standard traffic at 20\% calls, Tiny 13 matches calibrated always-E3 macro BCE to five decimal places (.41768) at 5.82 versus 10.38 ms in that benchmark session, and direct Embedding 59 obtains .41733 at 7.38 ms. Both satisfy the standard like guardrails.
+
+\subsection{Measured quality--latency trade-off}
+\begin{table}[t]
+\centering\small
+\caption{Exp010 Phase-8 randomized full-score routes at 40\% E3 calls. Calibrated predictions; contemporaneous CPU benchmark. Like ceiling is .03323; each policy must also satisfy AP within each seed.}
+\label{tab:frontier}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Macro BCE & Like BCE & ms/1k & Pass\\
+\midrule
+Compact (0\%) & .36719 & .03898 & 1.50 & 0/3\\
+Shared Tiny 13 & .35824 & \textbf{.03318} & 6.89 & 2/3\\
+Independent heads & .35825 & .03372 & 6.77 & 1/3\\
+Wider shared & \textbf{.35729} & .03333 & \textbf{6.70} & 2/3\\
+Always E3 (100\%) & .35880 & .03223 & 8.82 & 3/3\\
+\bottomrule
+\end{tabular}
+\end{table}
+At the 40\% randomized upgrade point, the wider shared router has 0.00151 lower observed macro BCE and 2.12 ms lower batch p50 than always-E3 in the same measurement session (a 24.0\% reduction in batch time). This is a promising \emph{macro-BCE/latency} point, but the mean like BCE misses the stipulated .03323 ceiling by .00010 and complete like guardrails pass in only two of three seeds. Paired uncertainty for this specific improvement over always-E3 was not supplied in the Phase-8 summary. We do not claim established, guardrail-respecting Pareto dominance.
+
+\head{Direct versus cascade} In Phase 6 at a matched 40\% randomized upgrade budget, direct Embedding 59 attains .35791 macro BCE at 10.43 ms versus Tiny 13 cascade .35822 at 9.17 ms; both remain below E3's 11.90 ms from that \emph{same} session, while direct has better single-request p95 (1.70 versus 2.11 ms). These are different serving trade-offs rather than evidence that either decision timing dominates.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/exp010_calibrated_randomized_frontier.pdf}
+\caption{Experiment 010 Phase-8 randomized macro BCE versus measured batch CPU p50 (same benchmark session). This plots reported observations, \emph{not} uncertainty intervals. The task-level guardrails rule out all routed points as robust wins across three seeds.}
+\label{fig:frontier}
+\end{figure}
+
+\subsection{What task-aware selection actually buys}
+\begin{table}[t]
+\centering\small
+\caption{Exp010 Phase 7, randomized 40\% E3-call budget; selection and replacement effects separated. All routes execute full E3 for upgraded requests except the separately profiled selective-head path.}
+\label{tab:task}
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{lrrr}
+\toprule
+Route and replacement & Macro BCE & Like BCE & ms/1k\\
+\midrule
+Macro-ranked, full E3 & \textbf{.35822} & .03377 & 6.88\\
+Max-ranked, full E3 & .35824 & \textbf{.03318} & 6.89\\
+Max-ranked, positive tasks & .35845 & .03432 & 7.05\\
+Always calibrated E3 & .35880 & .03223 & 9.03\\
+\bottomrule
+\end{tabular}
+\end{table}
+Max-ranked full replacement slightly improves randomized like BCE over macro-ranked full replacement, without a meaningful batch-latency change. Yet retaining only task scores predicted to have positive E3 gains \emph{worsens} randomized macro BCE relative to replacing all scores on the identical selected requests. The result reverses on standard traffic: at 40\% calls, max-ranked task-wise replacement reaches .41713 macro BCE versus .41747 for max-ranked full replacement, although its difference from the strongest macro-ranked full replacement (.41720) is small and the reported paired interval includes zero. Thus per-task prediction selection is distribution-dependent, and a useful task-gain score does not ensure a reliable sign for every task.
+
+\head{Selective execution cost} With 40\% randomized calls, computing marked E3 heads one at a time costs 15.21 ms per 1,024 requests; grouping by task mask reduces this to 12.01 ms. Computing all E3 heads together and only selectively \emph{retaining} the required predictions takes 7.52 ms for \emph{identical} predictions. About 71\% of upgraded requests mark all three tasks, while grouping introduces overhead and smaller attention operations. This is a negative finding for the \emph{measured implementations}, not a general statement about all hardware or fused kernels.
+
+\subsection{Independent task heads versus wider shared head}
+\begin{table}[t]
+\centering\small
+\caption{Exp010 Phase-8 calibration-aware routing ablation, randomized 40\% full E3 upgrades. Input features, checkpoints and call budget fixed; router capacity approximately matched for the last two rows.}
+\label{tab:ablation}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+Gain predictor & Parameters & Macro BCE & Like BCE\\
+\midrule
+Shared 13$\to$16$\to$3 & 275 & .35824 & \textbf{.03318}\\
+3 independent 13$\to$16$\to$1 & 723 & .35825 & .03372\\
+Shared 13$\to$42$\to$3 & 717 & \textbf{.35729} & .03333\\
+\bottomrule
+\end{tabular}
+\end{table}
+Independent per-task heads increase like-gain rank correlation from .230 to .290 and improve the fraction of positive like-gain predictions that are actually helpful from 67.2\% to 70.9\%. Nevertheless, their top-20\% selected calls have smaller mean realized like gain (.01820) than the original shared head (.01956) or wider shared head (.02018). Thus improvements in gain-sign precision need not improve aggregate BCE: the size of captured wins and harmful misses matters. At the matched parameter count, wider shared routing is stronger on randomized macro BCE. Across both 20\% and 40\% budgets and all three heads, task-wise score replacement worsens randomized macro BCE relative to full replacement on the \emph{same requests}; reported paired user-cluster intervals exclude zero. Standard-traffic patterns differ, underscoring distribution sensitivity.
+
+\section{Discussion}
+\subsection{Conditional complementarity is the relevant resource}
+Different experts may have different error magnitudes and conditional strengths; merely adding architectural heterogeneity does not ensure usable routing. Calibration substantially changes standalone comparisons, and gain prediction needs to rank the \emph{magnitude} of improvement, not merely the sign. Compact's causal aggregate features provide a powerful low-cost baseline, making the economic value of frequent rich-history upgrades less obvious than when starting from product E1 alone. The most promising gains come from improved request-level selection rather than selective computation of E3 task heads.
+
+\subsection{Latency is not the same as computation or cost}
+Our primary operational measurement is local batched end-to-end CPU time. Router feature assembly, dispatch, duplicated work, small-batch fragmentation, and shared-trunk reuse matter; a head with fewer arithmetic operations can still be slower. Batch p50 may favor a cascade even when its single-request p95 is worse. These experiments do not measure production service-level latency, resource billing, accelerator throughput, or energy.
+
+\subsection{Novelty boundary}
+SMES and earlier deferral/cascade work already cover task-aware expert selection and cost-quality adaptation. A publishable contribution requires either a distinct reproducible method or stronger evidence that predictable heterogeneity and cost-aware feature acquisition improve a competitive frontier versus ordinary gates, static fusion and well-tuned rich experts. The current study is an exploratory analysis of the conditions for useful routing; no priority is claimed over those frameworks.
+
+\section{Limitations and Next Tests}
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt,topsep=2pt]
+\item \textbf{Reuse and uncertainty.} Standard and randomized cohorts were repeatedly inspected during iterative design; randomized exposure is in the same later logging period. Multiple seeds do not create independent time periods. The Phase-8 E3 comparison needs paired user-cluster confidence intervals and a frozen-policy, untouched later-period replication.
+\item \textbf{Task-safe deployment criterion.} The best randomized macro-BCE route does not pass both like guardrails in all seeds. Guardrail values should be recalculated against calibrated E3 within each evaluation cohort, rather than reused from raw E3 experiments.
+\item \textbf{Weak and rare positive-like evidence.} The controller-training set contains 3,227 positive likes among 177,270 requests (1.82\%); the randomized cohort has 283 among 60,000 (0.47\%). This amplifies label and gain variance and complicates threshold selection.
+\item \textbf{Baselines and generalization.} Matched-information conventional classifiers/gates, strong static fusion and cost-sensitive scheduling controls, more datasets and different traffic periods, and a competitive SMES-style reference are still needed to establish methodological novelty.
+\item \textbf{Serving limits.} CPU batch measurements cannot substitute for production p95/p99, concurrency, memory traffic, CPU-seconds, hardware diversity or cost. Task-mask selective execution was slow in these implementations, not proved impossible to optimize with fused kernels.
+\item \textbf{Open expert choices.} E2 remains a potential intermediate-cost fallback; a separately trained like specialist underperformed standalone despite oracle headroom; larger or specialized experts must justify added training and serving cost. Jointly trained early-exit routing from shared embeddings remains untested.
+\end{enumerate}
+
+\section{Conclusion}
+In KuaiRand-Pure multi-task recommendation, a compact behavioral-summary expert offers a large serving advantage over an attention-based expert, but equal calibration reveals the latter's stronger overall and like-specific probability predictions. Lightweight nonlinear gain routers partially exploit their complementary losses, and selected calibrated cascade and direct routes yield promising macro-BCE--latency operating points against always-attention. Our current most favorable randomized point improves observed macro BCE and CPU batch time but does not robustly satisfy the like-quality guardrails. Task-wise prediction replacement is distribution-sensitive, and selective task-head execution incurs a measured batching penalty. The next scientific test is not to accumulate more routing variants, but to lock a competitive constrained policy, compare it with matched-information alternatives, and evaluate it on a genuinely independent future cohort.
+
+\section*{Provenance and reproducibility note}
+This checkpoint consolidates previously archived Experiments 001--009 and user-provided Experiment 010 methodology/results through Phase 8, including calibration, routing, selective-execution reruns and matched-capacity head comparisons. Phase-7 and Phase-8 numbers were supplied as experiment reports in the research conversation; their referenced local Windows CSV/JSON/checkpoints were \emph{not} available for independent artifact-level verification in this checkpoint. The original experiments, data splits, checkpoint hashes, and benchmark sessions should remain the source of truth. No new model training or replay was performed to produce this manuscript. Author verification of computations, references, and any venue-specific AI-assistance disclosure is required before submission.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}
+\bibitem{smes} ``SMES: Towards Scalable Multi-Task Recommendation via Expert Sparsity.'' arXiv:2602.09386, 2026. Author and bibliographic metadata to verify against final version.
+\bibitem{mmoe} J. Ma et al. ``Modeling Task Relationships in Multi-task Learning with Multi-gate Mixture-of-Experts.'' KDD, 2018.
+\bibitem{kuairand} C. Gao et al. ``KuaiRand: An Unbiased Sequential Recommendation Dataset with Randomly Exposed Videos.'' CIKM, 2022.
+\bibitem{wolpert} D. H. Wolpert. ``Stacked Generalization.'' Neural Networks, 1992.
+\bibitem{mozannar} H. Mozannar and D. Sontag. ``Consistent Estimators for Learning to Defer to an Expert.'' ICML, 2020.
+\bibitem{frugalgpt} L. Chen, M. Zaharia and J. Zou. ``FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance.'' TMLR, 2024.
+\end{thebibliography}
+\balance
+\end{document}
