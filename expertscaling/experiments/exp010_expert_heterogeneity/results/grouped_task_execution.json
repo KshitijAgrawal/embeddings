@@ -1,0 +1,1805 @@
+{
+  "rows": [
+    {
+      "seed": 42,
+      "cohort": "standard_reused",
+      "budget": 0.05,
+      "upgrade_calls": 2954,
+      "max_checked_logit_difference": 9.5367431640625e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 296.5,
+            "p95_us": 334.305
+          },
+          "e3_calibrated": {
+            "p50_us": 868.5,
+            "p95_us": 979.505
+          },
+          "full_e3_then_mask": {
+            "p50_us": 416.79999999999995,
+            "p95_us": 1100.4200000000003
+          },
+          "one_task_at_a_time": {
+            "p50_us": 419.3,
+            "p95_us": 1271.71
+          },
+          "grouped_tasks": {
+            "p50_us": 419.9,
+            "p95_us": 1115.4550000000013
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1333.2,
+            "p95_us": 1748.125
+          },
+          "e3_calibrated": {
+            "p50_us": 8753.599999999999,
+            "p95_us": 9498.24
+          },
+          "full_e3_then_mask": {
+            "p50_us": 3497.65,
+            "p95_us": 4218.9400000000005
+          },
+          "one_task_at_a_time": {
+            "p50_us": 4726.35,
+            "p95_us": 5833.99
+          },
+          "grouped_tasks": {
+            "p50_us": 4403.65,
+            "p95_us": 5328.589999999999
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.41936544724749414,
+          "like_bce": 0.06736699740438627
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.4177799228829957,
+          "like_bce": 0.06845344172808636
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.4186197118261453,
+          "like_bce": 0.06675968614543282
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.4186197118261453,
+          "like_bce": 0.06675968614543282
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.4186197118261453,
+          "like_bce": 0.06675968614543282
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "cohort": "standard_reused",
+      "budget": 0.1,
+      "upgrade_calls": 5909,
+      "max_checked_logit_difference": 9.5367431640625e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 299.95,
+            "p95_us": 358.71999999999997
+          },
+          "e3_calibrated": {
+            "p50_us": 918.95,
+            "p95_us": 1083.42
+          },
+          "full_e3_then_mask": {
+            "p50_us": 428.2,
+            "p95_us": 1429.9550000000002
+          },
+          "one_task_at_a_time": {
+            "p50_us": 431.05,
+            "p95_us": 1491.6200000000003
+          },
+          "grouped_tasks": {
+            "p50_us": 429.1,
+            "p95_us": 1491.305
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1414.25,
+            "p95_us": 1757.5999999999997
+          },
+          "e3_calibrated": {
+            "p50_us": 8670.45,
+            "p95_us": 9646.8
+          },
+          "full_e3_then_mask": {
+            "p50_us": 4201.85,
+            "p95_us": 4797.73
+          },
+          "one_task_at_a_time": {
+            "p50_us": 6324.6,
+            "p95_us": 7496.764999999999
+          },
+          "grouped_tasks": {
+            "p50_us": 5502.25,
+            "p95_us": 6360.74
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.41936544724749414,
+          "like_bce": 0.06736699740438627
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.4177799228829957,
+          "like_bce": 0.06845344172808636
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.4181824335885603,
+          "like_bce": 0.0664368317029429
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.4181824335885603,
+          "like_bce": 0.0664368317029429
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.4181824335885603,
+          "like_bce": 0.0664368317029429
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "cohort": "standard_reused",
+      "budget": 0.2,
+      "upgrade_calls": 11818,
+      "max_checked_logit_difference": 9.5367431640625e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 325.7,
+            "p95_us": 464.24
+          },
+          "e3_calibrated": {
+            "p50_us": 983.1500000000001,
+            "p95_us": 1376.75
+          },
+          "full_e3_then_mask": {
+            "p50_us": 469.7,
+            "p95_us": 1650.2850000000003
+          },
+          "one_task_at_a_time": {
+            "p50_us": 485.04999999999995,
+            "p95_us": 1866.0800000000006
+          },
+          "grouped_tasks": {
+            "p50_us": 467.9,
+            "p95_us": 1751.67
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1630.75,
+            "p95_us": 2038.5599999999997
+          },
+          "e3_calibrated": {
+            "p50_us": 9288.15,
+            "p95_us": 10770.525
+          },
+          "full_e3_then_mask": {
+            "p50_us": 5581.049999999999,
+            "p95_us": 6413.94
+          },
+          "one_task_at_a_time": {
+            "p50_us": 9034.6,
+            "p95_us": 11131.279999999999
+          },
+          "grouped_tasks": {
+            "p50_us": 8229.2,
+            "p95_us": 9588.409999999998
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.41936544724749414,
+          "like_bce": 0.06736699740438627
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.4177799228829957,
+          "like_bce": 0.06845344172808636
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.41761026405533286,
+          "like_bce": 0.06621209390073647
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.41761026405533286,
+          "like_bce": 0.06621209390073647
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.41761026405533286,
+          "like_bce": 0.06621209390073647
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "cohort": "standard_reused",
+      "budget": 0.4,
+      "upgrade_calls": 23636,
+      "max_checked_logit_difference": 9.5367431640625e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 295.70000000000005,
+            "p95_us": 373.95
+          },
+          "e3_calibrated": {
+            "p50_us": 886.85,
+            "p95_us": 1038.02
+          },
+          "full_e3_then_mask": {
+            "p50_us": 467.05,
+            "p95_us": 1510.26
+          },
+          "one_task_at_a_time": {
+            "p50_us": 468.75,
+            "p95_us": 1956.3100000000002
+          },
+          "grouped_tasks": {
+            "p50_us": 472.6,
+            "p95_us": 1585.94
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1675.2,
+            "p95_us": 1881.685
+          },
+          "e3_calibrated": {
+            "p50_us": 9083.0,
+            "p95_us": 9977.16
+          },
+          "full_e3_then_mask": {
+            "p50_us": 6883.5,
+            "p95_us": 8205.384999999998
+          },
+          "one_task_at_a_time": {
+            "p50_us": 14484.75,
+            "p95_us": 16554.065
+          },
+          "grouped_tasks": {
+            "p50_us": 11428.95,
+            "p95_us": 13692.845
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.41936544724749414,
+          "like_bce": 0.06736699740438627
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.4177799228829957,
+          "like_bce": 0.06845344172808636
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.41713176919043343,
+          "like_bce": 0.06591418611201627
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.41713176919043343,
+          "like_bce": 0.06591418611201627
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.41713176919043343,
+          "like_bce": 0.06591418611201627
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "cohort": "random_new",
+      "budget": 0.05,
+      "upgrade_calls": 3000,
+      "max_checked_logit_difference": 4.76837158203125e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 321.65,
+            "p95_us": 380.08000000000004
+          },
+          "e3_calibrated": {
+            "p50_us": 977.6,
+            "p95_us": 1143.41
+          },
+          "full_e3_then_mask": {
+            "p50_us": 451.70000000000005,
+            "p95_us": 675.8700000000046
+          },
+          "one_task_at_a_time": {
+            "p50_us": 450.75,
+            "p95_us": 1049.85
+          },
+          "grouped_tasks": {
+            "p50_us": 449.45000000000005,
+            "p95_us": 729.6650000000038
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1504.75,
+            "p95_us": 1945.965
+          },
+          "e3_calibrated": {
+            "p50_us": 9205.4,
+            "p95_us": 10645.289999999999
+          },
+          "full_e3_then_mask": {
+            "p50_us": 3920.8999999999996,
+            "p95_us": 4771.825
+          },
+          "one_task_at_a_time": {
+            "p50_us": 5635.3,
+            "p95_us": 7115.715
+          },
+          "grouped_tasks": {
+            "p50_us": 5017.15,
+            "p95_us": 6671.179999999998
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.36539016804342545,
+          "like_bce": 0.03782126015167405
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.35889345300132075,
+          "like_bce": 0.03244480971538668
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.36387116526534885,
+          "like_bce": 0.036608360011272184
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.36387116526534885,
+          "like_bce": 0.036608360011272184
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.36387116526534885,
+          "like_bce": 0.036608360011272184
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "cohort": "random_new",
+      "budget": 0.1,
+      "upgrade_calls": 6000,
+      "max_checked_logit_difference": 4.76837158203125e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 318.95,
+            "p95_us": 369.535
+          },
+          "e3_calibrated": {
+            "p50_us": 969.55,
+            "p95_us": 1070.48
+          },
+          "full_e3_then_mask": {
+            "p50_us": 446.7,
+            "p95_us": 1139.725000000002
+          },
+          "one_task_at_a_time": {
+            "p50_us": 448.1,
+            "p95_us": 1414.8500000000001
+          },
+          "grouped_tasks": {
+            "p50_us": 445.8,
+            "p95_us": 1338.2300000000014
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1627.1,
+            "p95_us": 1921.2149999999997
+          },
+          "e3_calibrated": {
+            "p50_us": 9352.7,
+            "p95_us": 11588.299999999996
+          },
+          "full_e3_then_mask": {
+            "p50_us": 4542.4,
+            "p95_us": 5535.419999999999
+          },
+          "one_task_at_a_time": {
+            "p50_us": 7260.1,
+            "p95_us": 8727.029999999999
+          },
+          "grouped_tasks": {
+            "p50_us": 5920.85,
+            "p95_us": 7398.65
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.36539016804342545,
+          "like_bce": 0.03782126015167405
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.35889345300132075,
+          "like_bce": 0.03244480971538668
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.3628696627479303,
+          "like_bce": 0.03592318802119783
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.3628696627479303,
+          "like_bce": 0.03592318802119783
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.3628696627479303,
+          "like_bce": 0.03592318802119783
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "cohort": "random_new",
+      "budget": 0.2,
+      "upgrade_calls": 12000,
+      "max_checked_logit_difference": 4.76837158203125e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 313.29999999999995,
+            "p95_us": 403.9800000000002
+          },
+          "e3_calibrated": {
+            "p50_us": 944.3,
+            "p95_us": 1218.095
+          },
+          "full_e3_then_mask": {
+            "p50_us": 452.20000000000005,
+            "p95_us": 1535.6000000000001
+          },
+          "one_task_at_a_time": {
+            "p50_us": 459.05,
+            "p95_us": 1622.2900000000006
+          },
+          "grouped_tasks": {
+            "p50_us": 454.45000000000005,
+            "p95_us": 1574.3000000000002
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1620.0,
+            "p95_us": 1846.6499999999999
+          },
+          "e3_calibrated": {
+            "p50_us": 9073.65,
+            "p95_us": 9758.42
+          },
+          "full_e3_then_mask": {
+            "p50_us": 5163.65,
+            "p95_us": 6275.355
+          },
+          "one_task_at_a_time": {
+            "p50_us": 9420.349999999999,
+            "p95_us": 11359.56
+          },
+          "grouped_tasks": {
+            "p50_us": 7469.05,
+            "p95_us": 8799.224999999999
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.36539016804342545,
+          "like_bce": 0.03782126015167405
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.35889345300132075,
+          "like_bce": 0.03244480971538668
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.361633360830405,
+          "like_bce": 0.03521708371346896
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.361633360830405,
+          "like_bce": 0.03521708371346896
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.361633360830405,
+          "like_bce": 0.03521708371346896
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "cohort": "random_new",
+      "budget": 0.4,
+      "upgrade_calls": 24000,
+      "max_checked_logit_difference": 7.152557373046875e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 314.4,
+            "p95_us": 382.3
+          },
+          "e3_calibrated": {
+            "p50_us": 963.35,
+            "p95_us": 1104.9050000000002
+          },
+          "full_e3_then_mask": {
+            "p50_us": 483.1,
+            "p95_us": 1564.8300000000004
+          },
+          "one_task_at_a_time": {
+            "p50_us": 482.85,
+            "p95_us": 1997.9700000000003
+          },
+          "grouped_tasks": {
+            "p50_us": 476.95,
+            "p95_us": 1657.8200000000002
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1721.85,
+            "p95_us": 1904.625
+          },
+          "e3_calibrated": {
+            "p50_us": 8986.3,
+            "p95_us": 10088.879999999997
+          },
+          "full_e3_then_mask": {
+            "p50_us": 7383.0,
+            "p95_us": 8269.5
+          },
+          "one_task_at_a_time": {
+            "p50_us": 14377.95,
+            "p95_us": 17283.359999999997
+          },
+          "grouped_tasks": {
+            "p50_us": 11164.65,
+            "p95_us": 12545.75
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.36539016804342545,
+          "like_bce": 0.03782126015167405
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.35889345300132075,
+          "like_bce": 0.03244480971538668
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.3608075298590668,
+          "like_bce": 0.034532221967710774
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.3608075298590668,
+          "like_bce": 0.034532221967710774
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.3608075298590668,
+          "like_bce": 0.034532221967710774
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "cohort": "standard_reused",
+      "budget": 0.05,
+      "upgrade_calls": 2954,
+      "max_checked_logit_difference": 1.0728836059570312e-06,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 321.5,
+            "p95_us": 405.6450000000001
+          },
+          "e3_calibrated": {
+            "p50_us": 1003.9,
+            "p95_us": 1267.1200000000001
+          },
+          "full_e3_then_mask": {
+            "p50_us": 456.95,
+            "p95_us": 646.9250000000001
+          },
+          "one_task_at_a_time": {
+            "p50_us": 449.25,
+            "p95_us": 617.32
+          },
+          "grouped_tasks": {
+            "p50_us": 452.79999999999995,
+            "p95_us": 632.6300000000005
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1521.25,
+            "p95_us": 1868.75
+          },
+          "e3_calibrated": {
+            "p50_us": 9298.85,
+            "p95_us": 12307.119999999999
+          },
+          "full_e3_then_mask": {
+            "p50_us": 3842.4,
+            "p95_us": 5132.249999999997
+          },
+          "one_task_at_a_time": {
+            "p50_us": 5588.6,
+            "p95_us": 7385.674999999999
+          },
+          "grouped_tasks": {
+            "p50_us": 5652.549999999999,
+            "p95_us": 8351.039999999999
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.42042394348134365,
+          "like_bce": 0.07141914067391232
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.417486591086721,
+          "like_bce": 0.06855645130899551
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.41904044209926805,
+          "like_bce": 0.0684272217764538
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.41904044209926805,
+          "like_bce": 0.0684272217764538
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.41904044209926805,
+          "like_bce": 0.0684272217764538
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "cohort": "standard_reused",
+      "budget": 0.1,
+      "upgrade_calls": 5909,
+      "max_checked_logit_difference": 1.0728836059570312e-06,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 326.6,
+            "p95_us": 377.21
+          },
+          "e3_calibrated": {
+            "p50_us": 991.6500000000001,
+            "p95_us": 1123.9
+          },
+          "full_e3_then_mask": {
+            "p50_us": 457.35,
+            "p95_us": 1483.805
+          },
+          "one_task_at_a_time": {
+            "p50_us": 455.4,
+            "p95_us": 1478.2649999999999
+          },
+          "grouped_tasks": {
+            "p50_us": 459.70000000000005,
+            "p95_us": 1453.9750000000001
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1497.4,
+            "p95_us": 1838.85
+          },
+          "e3_calibrated": {
+            "p50_us": 9008.900000000001,
+            "p95_us": 9849.535
+          },
+          "full_e3_then_mask": {
+            "p50_us": 4463.35,
+            "p95_us": 5073.285
+          },
+          "one_task_at_a_time": {
+            "p50_us": 7110.049999999999,
+            "p95_us": 8104.264999999999
+          },
+          "grouped_tasks": {
+            "p50_us": 6691.55,
+            "p95_us": 7638.37
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.42042394348134365,
+          "like_bce": 0.07141914067391232
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.417486591086721,
+          "like_bce": 0.06855645130899551
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.41835625517624514,
+          "like_bce": 0.06735308417125306
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.41835625517624514,
+          "like_bce": 0.06735308417125306
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.41835625517624514,
+          "like_bce": 0.06735308417125306
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "cohort": "standard_reused",
+      "budget": 0.2,
+      "upgrade_calls": 11818,
+      "max_checked_logit_difference": 1.0728836059570312e-06,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 325.3,
+            "p95_us": 374.26000000000005
+          },
+          "e3_calibrated": {
+            "p50_us": 979.75,
+            "p95_us": 1068.74
+          },
+          "full_e3_then_mask": {
+            "p50_us": 462.4,
+            "p95_us": 1526.135
+          },
+          "one_task_at_a_time": {
+            "p50_us": 465.20000000000005,
+            "p95_us": 1555.405
+          },
+          "grouped_tasks": {
+            "p50_us": 464.3,
+            "p95_us": 1549.5100000000002
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1579.0500000000002,
+            "p95_us": 1823.225
+          },
+          "e3_calibrated": {
+            "p50_us": 9279.7,
+            "p95_us": 10067.1
+          },
+          "full_e3_then_mask": {
+            "p50_us": 5386.450000000001,
+            "p95_us": 6143.105
+          },
+          "one_task_at_a_time": {
+            "p50_us": 9083.3,
+            "p95_us": 10756.984999999999
+          },
+          "grouped_tasks": {
+            "p50_us": 8534.900000000001,
+            "p95_us": 9815.324999999999
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.42042394348134365,
+          "like_bce": 0.07141914067391232
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.417486591086721,
+          "like_bce": 0.06855645130899551
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.4177635645725077,
+          "like_bce": 0.06645798592336195
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.4177635645725077,
+          "like_bce": 0.06645798592336195
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.4177635645725077,
+          "like_bce": 0.06645798592336195
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "cohort": "standard_reused",
+      "budget": 0.4,
+      "upgrade_calls": 23636,
+      "max_checked_logit_difference": 1.0728836059570312e-06,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 331.05,
+            "p95_us": 398.24
+          },
+          "e3_calibrated": {
+            "p50_us": 991.1,
+            "p95_us": 1160.4250000000002
+          },
+          "full_e3_then_mask": {
+            "p50_us": 489.2,
+            "p95_us": 1648.4
+          },
+          "one_task_at_a_time": {
+            "p50_us": 491.6,
+            "p95_us": 1997.13
+          },
+          "grouped_tasks": {
+            "p50_us": 495.05,
+            "p95_us": 1687.285
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1710.2,
+            "p95_us": 1968.0499999999997
+          },
+          "e3_calibrated": {
+            "p50_us": 9750.55,
+            "p95_us": 11762.75
+          },
+          "full_e3_then_mask": {
+            "p50_us": 7592.4,
+            "p95_us": 8968.349999999999
+          },
+          "one_task_at_a_time": {
+            "p50_us": 14835.099999999999,
+            "p95_us": 18129.45499999999
+          },
+          "grouped_tasks": {
+            "p50_us": 12397.5,
+            "p95_us": 14739.519999999999
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.42042394348134365,
+          "like_bce": 0.07141914067391232
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.417486591086721,
+          "like_bce": 0.06855645130899551
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.41721332866391225,
+          "like_bce": 0.06606439151075306
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.41721332866391225,
+          "like_bce": 0.06606439151075306
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.41721332866391225,
+          "like_bce": 0.06606439151075306
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "cohort": "random_new",
+      "budget": 0.05,
+      "upgrade_calls": 3000,
+      "max_checked_logit_difference": 7.152557373046875e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 330.20000000000005,
+            "p95_us": 398.40999999999997
+          },
+          "e3_calibrated": {
+            "p50_us": 1022.4,
+            "p95_us": 1233.2600000000002
+          },
+          "full_e3_then_mask": {
+            "p50_us": 465.0,
+            "p95_us": 678.6300000000002
+          },
+          "one_task_at_a_time": {
+            "p50_us": 461.25,
+            "p95_us": 704.4100000000009
+          },
+          "grouped_tasks": {
+            "p50_us": 462.70000000000005,
+            "p95_us": 823.9150000000002
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1595.65,
+            "p95_us": 1966.4850000000001
+          },
+          "e3_calibrated": {
+            "p50_us": 9419.25,
+            "p95_us": 11105.985
+          },
+          "full_e3_then_mask": {
+            "p50_us": 4029.7,
+            "p95_us": 5238.304999999998
+          },
+          "one_task_at_a_time": {
+            "p50_us": 5874.200000000001,
+            "p95_us": 7128.254999999998
+          },
+          "grouped_tasks": {
+            "p50_us": 5586.8,
+            "p95_us": 6693.86
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.36827607523345807,
+          "like_bce": 0.04271731782012432
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.35823479397390434,
+          "like_bce": 0.032119643482164
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.366531817392557,
+          "like_bce": 0.041101988800421915
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.366531817392557,
+          "like_bce": 0.041101988800421915
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.366531817392557,
+          "like_bce": 0.041101988800421915
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "cohort": "random_new",
+      "budget": 0.1,
+      "upgrade_calls": 6000,
+      "max_checked_logit_difference": 7.152557373046875e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 327.70000000000005,
+            "p95_us": 404.68500000000006
+          },
+          "e3_calibrated": {
+            "p50_us": 1010.4,
+            "p95_us": 1268.22
+          },
+          "full_e3_then_mask": {
+            "p50_us": 464.6,
+            "p95_us": 1215.7500000000005
+          },
+          "one_task_at_a_time": {
+            "p50_us": 462.45,
+            "p95_us": 1510.2500000000002
+          },
+          "grouped_tasks": {
+            "p50_us": 466.5,
+            "p95_us": 1437.5550000000003
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1578.5,
+            "p95_us": 1896.165
+          },
+          "e3_calibrated": {
+            "p50_us": 9123.55,
+            "p95_us": 10444.029999999999
+          },
+          "full_e3_then_mask": {
+            "p50_us": 4448.65,
+            "p95_us": 5350.504999999999
+          },
+          "one_task_at_a_time": {
+            "p50_us": 7085.75,
+            "p95_us": 8405.134999999998
+          },
+          "grouped_tasks": {
+            "p50_us": 6792.450000000001,
+            "p95_us": 7645.755
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.36827607523345807,
+          "like_bce": 0.04271731782012432
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.35823479397390434,
+          "like_bce": 0.032119643482164
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.3640511094041835,
+          "like_bce": 0.03911805426592653
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.3640511094041835,
+          "like_bce": 0.03911805426592653
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.3640511094041835,
+          "like_bce": 0.03911805426592653
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "cohort": "random_new",
+      "budget": 0.2,
+      "upgrade_calls": 12000,
+      "max_checked_logit_difference": 7.152557373046875e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 330.20000000000005,
+            "p95_us": 384.82500000000005
+          },
+          "e3_calibrated": {
+            "p50_us": 995.9000000000001,
+            "p95_us": 1162.74
+          },
+          "full_e3_then_mask": {
+            "p50_us": 474.6,
+            "p95_us": 1561.665
+          },
+          "one_task_at_a_time": {
+            "p50_us": 467.75,
+            "p95_us": 1725.670000000001
+          },
+          "grouped_tasks": {
+            "p50_us": 469.20000000000005,
+            "p95_us": 1628.6400000000003
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1685.0500000000002,
+            "p95_us": 1947.65
+          },
+          "e3_calibrated": {
+            "p50_us": 9225.900000000001,
+            "p95_us": 10522.11
+          },
+          "full_e3_then_mask": {
+            "p50_us": 5462.049999999999,
+            "p95_us": 6648.275
+          },
+          "one_task_at_a_time": {
+            "p50_us": 10064.15,
+            "p95_us": 12024.824999999997
+          },
+          "grouped_tasks": {
+            "p50_us": 8736.75,
+            "p95_us": 9869.465
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.36827607523345807,
+          "like_bce": 0.04271731782012432
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.35823479397390434,
+          "like_bce": 0.032119643482164
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.3604805927690517,
+          "like_bce": 0.0367489525273839
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.3604805927690517,
+          "like_bce": 0.0367489525273839
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.3604805927690517,
+          "like_bce": 0.0367489525273839
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "cohort": "random_new",
+      "budget": 0.4,
+      "upgrade_calls": 24000,
+      "max_checked_logit_difference": 7.152557373046875e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 328.25,
+            "p95_us": 429.305
+          },
+          "e3_calibrated": {
+            "p50_us": 980.6500000000001,
+            "p95_us": 1191.315
+          },
+          "full_e3_then_mask": {
+            "p50_us": 508.04999999999995,
+            "p95_us": 1600.2050000000002
+          },
+          "one_task_at_a_time": {
+            "p50_us": 499.70000000000005,
+            "p95_us": 1944.9750000000001
+          },
+          "grouped_tasks": {
+            "p50_us": 503.1,
+            "p95_us": 1675.605
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1725.75,
+            "p95_us": 2013.985
+          },
+          "e3_calibrated": {
+            "p50_us": 9383.150000000001,
+            "p95_us": 10927.7
+          },
+          "full_e3_then_mask": {
+            "p50_us": 7519.25,
+            "p95_us": 8566.019999999999
+          },
+          "one_task_at_a_time": {
+            "p50_us": 15209.45,
+            "p95_us": 17709.074999999997
+          },
+          "grouped_tasks": {
+            "p50_us": 12005.9,
+            "p95_us": 13639.384999999998
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.36827607523345807,
+          "like_bce": 0.04271731782012432
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.35823479397390434,
+          "like_bce": 0.032119643482164
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.3568149148131976,
+          "like_bce": 0.0342938608953286
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.3568149148131976,
+          "like_bce": 0.0342938608953286
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.3568149148131976,
+          "like_bce": 0.0342938608953286
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "cohort": "standard_reused",
+      "budget": 0.05,
+      "upgrade_calls": 2954,
+      "max_checked_logit_difference": 4.76837158203125e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 324.20000000000005,
+            "p95_us": 396.13000000000005
+          },
+          "e3_calibrated": {
+            "p50_us": 994.25,
+            "p95_us": 1204.085
+          },
+          "full_e3_then_mask": {
+            "p50_us": 456.25,
+            "p95_us": 759.4850000000035
+          },
+          "one_task_at_a_time": {
+            "p50_us": 457.05,
+            "p95_us": 713.7750000000048
+          },
+          "grouped_tasks": {
+            "p50_us": 458.55,
+            "p95_us": 788.805000000003
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1533.15,
+            "p95_us": 1960.4349999999997
+          },
+          "e3_calibrated": {
+            "p50_us": 9230.7,
+            "p95_us": 11111.310000000001
+          },
+          "full_e3_then_mask": {
+            "p50_us": 3956.7,
+            "p95_us": 4845.975
+          },
+          "one_task_at_a_time": {
+            "p50_us": 5515.85,
+            "p95_us": 6519.54
+          },
+          "grouped_tasks": {
+            "p50_us": 4956.6,
+            "p95_us": 5769.88
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.4203131326041251,
+          "like_bce": 0.06731742763716343
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.4177644602797627,
+          "like_bce": 0.06842076703857138
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.41880714124446644,
+          "like_bce": 0.06722404172508563
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.41880714124446644,
+          "like_bce": 0.06722404172508563
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.41880714124446644,
+          "like_bce": 0.06722404172508563
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "cohort": "standard_reused",
+      "budget": 0.1,
+      "upgrade_calls": 5909,
+      "max_checked_logit_difference": 4.76837158203125e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 335.25,
+            "p95_us": 411.13000000000005
+          },
+          "e3_calibrated": {
+            "p50_us": 1021.05,
+            "p95_us": 1248.53
+          },
+          "full_e3_then_mask": {
+            "p50_us": 471.7,
+            "p95_us": 1528.66
+          },
+          "one_task_at_a_time": {
+            "p50_us": 466.7,
+            "p95_us": 1934.8800000000003
+          },
+          "grouped_tasks": {
+            "p50_us": 467.9,
+            "p95_us": 1597.0300000000002
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1676.2,
+            "p95_us": 2039.62
+          },
+          "e3_calibrated": {
+            "p50_us": 9619.65,
+            "p95_us": 11372.05
+          },
+          "full_e3_then_mask": {
+            "p50_us": 4715.6,
+            "p95_us": 5539.97
+          },
+          "one_task_at_a_time": {
+            "p50_us": 7233.450000000001,
+            "p95_us": 8581.91
+          },
+          "grouped_tasks": {
+            "p50_us": 6023.75,
+            "p95_us": 7221.614999999998
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.4203131326041251,
+          "like_bce": 0.06731742763716343
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.4177644602797627,
+          "like_bce": 0.06842076703857138
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.41820426852906495,
+          "like_bce": 0.06697542941505202
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.41820426852906495,
+          "like_bce": 0.06697542941505202
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.41820426852906495,
+          "like_bce": 0.06697542941505202
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "cohort": "standard_reused",
+      "budget": 0.2,
+      "upgrade_calls": 11818,
+      "max_checked_logit_difference": 4.76837158203125e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 332.0,
+            "p95_us": 450.93500000000006
+          },
+          "e3_calibrated": {
+            "p50_us": 1014.1,
+            "p95_us": 1397.85
+          },
+          "full_e3_then_mask": {
+            "p50_us": 480.95,
+            "p95_us": 1584.365
+          },
+          "one_task_at_a_time": {
+            "p50_us": 471.4,
+            "p95_us": 2030.96
+          },
+          "grouped_tasks": {
+            "p50_us": 470.54999999999995,
+            "p95_us": 1689.25
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1660.0,
+            "p95_us": 1990.82
+          },
+          "e3_calibrated": {
+            "p50_us": 9330.650000000001,
+            "p95_us": 10658.635
+          },
+          "full_e3_then_mask": {
+            "p50_us": 5427.15,
+            "p95_us": 6603.335
+          },
+          "one_task_at_a_time": {
+            "p50_us": 9729.35,
+            "p95_us": 11427.125
+          },
+          "grouped_tasks": {
+            "p50_us": 8042.299999999999,
+            "p95_us": 9391.964999999998
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.4203131326041251,
+          "like_bce": 0.06731742763716343
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.4177644602797627,
+          "like_bce": 0.06842076703857138
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.41752396993823804,
+          "like_bce": 0.06653543103705437
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.41752396993823804,
+          "like_bce": 0.06653543103705437
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.41752396993823804,
+          "like_bce": 0.06653543103705437
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "cohort": "standard_reused",
+      "budget": 0.4,
+      "upgrade_calls": 23636,
+      "max_checked_logit_difference": 8.344650268554688e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 342.3,
+            "p95_us": 491.81000000000006
+          },
+          "e3_calibrated": {
+            "p50_us": 1044.6,
+            "p95_us": 1712.9950000000003
+          },
+          "full_e3_then_mask": {
+            "p50_us": 526.8,
+            "p95_us": 2004.4050000000013
+          },
+          "one_task_at_a_time": {
+            "p50_us": 540.35,
+            "p95_us": 2303.1
+          },
+          "grouped_tasks": {
+            "p50_us": 533.1,
+            "p95_us": 2178.9800000000005
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1779.85,
+            "p95_us": 1967.55
+          },
+          "e3_calibrated": {
+            "p50_us": 9424.75,
+            "p95_us": 10643.3
+          },
+          "full_e3_then_mask": {
+            "p50_us": 7661.9,
+            "p95_us": 8869.965
+          },
+          "one_task_at_a_time": {
+            "p50_us": 14912.35,
+            "p95_us": 17410.379999999997
+          },
+          "grouped_tasks": {
+            "p50_us": 11976.45,
+            "p95_us": 13856.349999999999
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.4203131326041251,
+          "like_bce": 0.06731742763716343
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.4177644602797627,
+          "like_bce": 0.06842076703857138
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.4170530691224014,
+          "like_bce": 0.06618586480344019
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.4170530691224014,
+          "like_bce": 0.06618586480344019
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.4170530691224014,
+          "like_bce": 0.06618586480344019
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "cohort": "random_new",
+      "budget": 0.05,
+      "upgrade_calls": 3000,
+      "max_checked_logit_difference": 5.960464477539062e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 332.0,
+            "p95_us": 406.755
+          },
+          "e3_calibrated": {
+            "p50_us": 1020.65,
+            "p95_us": 1275.3850000000002
+          },
+          "full_e3_then_mask": {
+            "p50_us": 471.04999999999995,
+            "p95_us": 934.620000000002
+          },
+          "one_task_at_a_time": {
+            "p50_us": 466.1,
+            "p95_us": 1045.0450000000017
+          },
+          "grouped_tasks": {
+            "p50_us": 473.1,
+            "p95_us": 782.205000000001
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1594.05,
+            "p95_us": 2053.62
+          },
+          "e3_calibrated": {
+            "p50_us": 9223.9,
+            "p95_us": 11784.605
+          },
+          "full_e3_then_mask": {
+            "p50_us": 4049.25,
+            "p95_us": 5769.254999999999
+          },
+          "one_task_at_a_time": {
+            "p50_us": 5673.15,
+            "p95_us": 8030.819999999998
+          },
+          "grouped_tasks": {
+            "p50_us": 5040.35,
+            "p95_us": 6806.11
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.3678993797169555,
+          "like_bce": 0.036402067205203496
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.35926055611287644,
+          "like_bce": 0.032116044337378406
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.36582215338835167,
+          "like_bce": 0.036121957941940626
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.36582215338835167,
+          "like_bce": 0.036121957941940626
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.36582215338835167,
+          "like_bce": 0.036121957941940626
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "cohort": "random_new",
+      "budget": 0.1,
+      "upgrade_calls": 6000,
+      "max_checked_logit_difference": 5.960464477539062e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 369.35,
+            "p95_us": 473.34000000000003
+          },
+          "e3_calibrated": {
+            "p50_us": 1130.5500000000002,
+            "p95_us": 1412.44
+          },
+          "full_e3_then_mask": {
+            "p50_us": 526.45,
+            "p95_us": 1532.5250000000003
+          },
+          "one_task_at_a_time": {
+            "p50_us": 524.0,
+            "p95_us": 1806.1750000000013
+          },
+          "grouped_tasks": {
+            "p50_us": 528.8499999999999,
+            "p95_us": 1609.1550000000007
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1973.0,
+            "p95_us": 3201.794999999999
+          },
+          "e3_calibrated": {
+            "p50_us": 10773.95,
+            "p95_us": 19611.23999999999
+          },
+          "full_e3_then_mask": {
+            "p50_us": 5795.6,
+            "p95_us": 9374.16
+          },
+          "one_task_at_a_time": {
+            "p50_us": 9095.1,
+            "p95_us": 14719.214999999995
+          },
+          "grouped_tasks": {
+            "p50_us": 7401.35,
+            "p95_us": 13285.729999999996
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.3678993797169555,
+          "like_bce": 0.036402067205203496
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.35926055611287644,
+          "like_bce": 0.032116044337378406
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.3642261447017898,
+          "like_bce": 0.0357585328101477
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.3642261447017898,
+          "like_bce": 0.0357585328101477
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.3642261447017898,
+          "like_bce": 0.0357585328101477
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "cohort": "random_new",
+      "budget": 0.2,
+      "upgrade_calls": 12000,
+      "max_checked_logit_difference": 5.960464477539062e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 393.3,
+            "p95_us": 471.62
+          },
+          "e3_calibrated": {
+            "p50_us": 1198.05,
+            "p95_us": 1384.115
+          },
+          "full_e3_then_mask": {
+            "p50_us": 565.9,
+            "p95_us": 1864.4750000000001
+          },
+          "one_task_at_a_time": {
+            "p50_us": 560.05,
+            "p95_us": 2132.39
+          },
+          "grouped_tasks": {
+            "p50_us": 560.9,
+            "p95_us": 1924.49
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1883.65,
+            "p95_us": 2314.62
+          },
+          "e3_calibrated": {
+            "p50_us": 10270.2,
+            "p95_us": 11807.775
+          },
+          "full_e3_then_mask": {
+            "p50_us": 6323.65,
+            "p95_us": 7827.339999999999
+          },
+          "one_task_at_a_time": {
+            "p50_us": 11451.4,
+            "p95_us": 13710.17
+          },
+          "grouped_tasks": {
+            "p50_us": 9243.0,
+            "p95_us": 10437.65
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.3678993797169555,
+          "like_bce": 0.036402067205203496
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.35926055611287644,
+          "like_bce": 0.032116044337378406
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.36109795088061203,
+          "like_bce": 0.03498520951364847
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.36109795088061203,
+          "like_bce": 0.03498520951364847
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.36109795088061203,
+          "like_bce": 0.03498520951364847
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "cohort": "random_new",
+      "budget": 0.4,
+      "upgrade_calls": 24000,
+      "max_checked_logit_difference": 5.960464477539062e-07,
+      "timing_us": {
+        "1": {
+          "compact_calibrated": {
+            "p50_us": 416.2,
+            "p95_us": 546.92
+          },
+          "e3_calibrated": {
+            "p50_us": 1252.75,
+            "p95_us": 1696.9550000000002
+          },
+          "full_e3_then_mask": {
+            "p50_us": 636.4,
+            "p95_us": 2054.77
+          },
+          "one_task_at_a_time": {
+            "p50_us": 640.75,
+            "p95_us": 2506.28
+          },
+          "grouped_tasks": {
+            "p50_us": 628.6,
+            "p95_us": 2204.925
+          }
+        },
+        "1024": {
+          "compact_calibrated": {
+            "p50_us": 1938.65,
+            "p95_us": 2349.7349999999997
+          },
+          "e3_calibrated": {
+            "p50_us": 10156.85,
+            "p95_us": 11916.644999999999
+          },
+          "full_e3_then_mask": {
+            "p50_us": 8853.900000000001,
+            "p95_us": 10146.19
+          },
+          "one_task_at_a_time": {
+            "p50_us": 17978.7,
+            "p95_us": 21419.53
+          },
+          "grouped_tasks": {
+            "p50_us": 14400.95,
+            "p95_us": 17112.79
+          }
+        }
+      },
+      "quality": {
+        "compact_calibrated": {
+          "macro_bce": 0.3678993797169555,
+          "like_bce": 0.036402067205203496
+        },
+        "e3_calibrated": {
+          "macro_bce": 0.35926055611287644,
+          "like_bce": 0.032116044337378406
+        },
+        "full_e3_then_mask": {
+          "macro_bce": 0.3577311020984899,
+          "like_bce": 0.034146379393775114
+        },
+        "one_task_at_a_time": {
+          "macro_bce": 0.3577311020984899,
+          "like_bce": 0.034146379393775114
+        },
+        "grouped_tasks": {
+          "macro_bce": 0.3577311020984899,
+          "like_bce": 0.034146379393775114
+        }
+      }
+    }
+  ],
+  "randomized_fingerprint": "85b45967bd12164c073f72a5913b6e3d796a17b072b67b2a0348ece13efddd10"
+}
