@@ -203,12 +203,65 @@ Shared 13$\to$42$\to$3 & 717 & \textbf{.35729} & .03333\\
 \end{table}
 Independent per-task heads increase like-gain rank correlation from .230 to .290 and improve the fraction of positive like-gain predictions that are actually helpful from 67.2\% to 70.9\%. Nevertheless, their top-20\% selected calls have smaller mean realized like gain (.01820) than the original shared head (.01956) or wider shared head (.02018). Thus improvements in gain-sign precision need not improve aggregate BCE: the size of captured wins and harmful misses matters. At the matched parameter count, wider shared routing is stronger on randomized macro BCE. Across both 20\% and 40\% budgets and all three heads, task-wise score replacement worsens randomized macro BCE relative to full replacement on the \emph{same requests}; reported paired user-cluster intervals exclude zero. Standard-traffic patterns differ, underscoring distribution sensitivity.
 
+\subsection{Comparison with a SMES-inspired sparse baseline}
+\label{sec:smes_comparison}
+Exp011 compares request-level routing between Compact and E3 with sparse selection of expert blocks inside a jointly trained multi-task predictor. It trains dense MMoE, independent per-task top-$k$, and a SMES-inspired shared-plus-private gate on KuaiRand-Pure, using the same compact features and eight expert blocks across these controls. Each selected block executes once per request. The shared gate pools raw task logits and the optional balancing loss counts unique executions. SMES pools task probabilities and balances per-task selections \cite{smes}. Our comparison uses local CPU dispatch and BCE on the reused Exp010 cohorts. SMES evaluates AUC/GAUC on KuaiRand-1K and uses optimized grouped execution for serving.
+
+\begin{table}[t]
+\centering\small
+\caption{Exp011 randomized traffic. Macro BCE is the seed mean. CPU times are p50/p95 in ms for one request or the full 1,024-request batch, summarized by the median across seeds. Like pass counts require both guardrails. Router targets were set on validation.}
+\label{tab:smes_comparison}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & Macro BCE & Single & Batch 1,024 & Pass\\
+\midrule
+Always E3 & .35880 & 0.79/1.12 & 8.77/10.44 & 3/3\\
+Wider cascade (40\%) & .35733 & 1.09/1.67 & 7.78/10.33 & 2/3\\
+Direct (40\%) & .35781 & 0.77/1.40 & 7.78/10.43 & 0/3\\
+Dense MMoE & .36592 & 0.82/1.22 & 3.54/5.01 & 0/3\\
+Independent top-2 & .36253 & 1.15/1.65 & 5.46/7.10 & 0/3\\
+Shared + private top-2 & .36287 & 1.02/1.45 & 5.23/7.73 & 0/3\\
+Indep. top-4 (balanced) & .35917 & 1.39/1.98 & 7.04/8.92 & 0/3\\
+Shared + private top-4 (bal.) & .35989 & 1.24/1.77 & 6.24/8.53 & 0/3\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+On randomized traffic, shared top-2 executes 3.98 blocks per request versus 4.50 for independent top-2, and lowers batch p50 from 5.46 to 5.23 ms. Its macro BCE increases by .00035 (paired 95\% CI [.00011, .00058]). On standard traffic the same comparison favors sharing by .00031. On randomized traffic its like AP improves over always E3 (.06501 versus .05583), while its like BCE increases (.03605 versus .03223). This separates gains in ranking from gains in probability accuracy.
+
+The wider cascade and direct router at the 40\% validation target achieve lower macro BCE than every tested sparse variant on both cohorts. On randomized traffic, balanced independent top-4 has the lowest macro BCE among the sparse variants. Its batch p50 is 7.04 ms versus 7.78 ms for both routers. The single-request medians and p95s are lower for both routers than for this sparse control. The wider cascade records 1.09 ms at p50 and 1.67 ms at p95, and the direct router records 0.77 ms and 1.40 ms, compared with 1.39 ms and 1.98 ms for balanced independent top-4. Always-E3 retains the lowest single-request p95 of these four policies at 1.12 ms. Their actual randomized E3 call rates are 53.8\% and 52.1\%, respectively. On standard traffic they achieve .41710 and .41689 macro BCE versus .41856 for the best sparse setting, and both pass the like guardrails in all three seeds. On randomized traffic the wider cascade passes in two seeds and the direct router in zero. The latency ranking therefore depends on whether requests are served individually or in batches.
+
 \section{Discussion}
 \subsection{Conditional complementarity is the relevant resource}
 Different experts may have different error magnitudes and conditional strengths; merely adding architectural heterogeneity does not ensure usable routing. Calibration substantially changes standalone comparisons, and gain prediction needs to rank the \emph{magnitude} of improvement, not merely the sign. Compact's causal aggregate features provide a powerful low-cost baseline, making the economic value of frequent rich-history upgrades less obvious than when starting from product E1 alone. The most promising gains come from improved request-level selection rather than selective computation of E3 task heads. In raw Exp010 diagnostics, E2 achieves randomized like BCE .03567 versus .03237 for E3; adding E2 to a product-E1/E3 pool yields .00381 additional \emph{unrestricted, label-aware task-wise oracle} macro-BCE headroom. A separately trained like specialist has worse standalone randomized like BCE (.04631), despite isolated hindsight wins. These are exploratory raw-expert results, not calibrated deployment comparisons.
 
 \subsection{Latency is not the same as computation or cost}
 Our primary operational measurement is local batched end-to-end CPU time. Router feature assembly, dispatch, duplicated work, small-batch fragmentation, and shared-trunk reuse matter; a head with fewer arithmetic operations can still be slower. Batch p50 may favor a cascade even when its single-request p95 is worse. These experiments do not measure production service-level latency, resource billing, accelerator throughput, or energy.
+
+\subsection{Practical serving trade-offs}
+Table~\ref{tab:serving_designs} compares a pipeline that routes between independently trained predictors with a sparse MMoE that routes after a shared encoder. In our pipeline, Compact and the routing features can be computed from IDs, embeddings, and compact behavior summaries. The serving path assembles full interaction histories only for requests sent to E3. A sparse MMoE could similarly defer rich features if its gate runs before those features are acquired.
+
+\begin{table*}[t]
+\centering\small
+\caption{Practical trade-offs between heterogeneous predictor routing and sparse expert selection after a shared encoder. These are design considerations. The benchmark measures local CPU serving rather than a production feature store.}
+\label{tab:serving_designs}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}p{.39\textwidth}>{\raggedright\arraybackslash}p{.39\textwidth}@{}}
+\toprule
+Consideration & Independent light and heavy predictors & Joint sparse MMoE\\
+\midrule
+Feature acquisition & A cheap gate can defer fetching or assembling history until an E3 upgrade. A remote deployment could also avoid those reads on requests that stay on Compact. & Tasks share feature lookup and encoding. A gate placed after a rich encoder saves expert computation after the rich inputs have already been acquired.\\
+Work per request & A cascade runs Compact before any E3 upgrade. Direct routing runs one predictor and decides without observing Compact's predictions. & Tasks reuse the encoded input. Deduplicated dispatch can execute each selected expert once per request.\\
+Tail latency and batching & A conditional history fetch adds a stage to upgraded requests. Variable upgrade rates can fragment batches or concentrate load on E3. & Expert loads can be uneven. Gathering and regrouping requests can offset compute savings, especially for small batches.\\
+Training and operations & Predictors can be updated or rolled back separately. Compact can serve as a fallback when rich inputs are unavailable. Model changes call for revalidating calibration and routing. & Joint training shares representations across tasks. Updates to shared components can affect several tasks together.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Exp010 and Exp011 time local, in-memory lookup and history assembly as part of the serving path. Production effects from remote reads, cache misses, and concurrent traffic remain unmeasured. A follow-up should count rich-history fetches and time feature acquisition, routing, and execution separately, alongside end-to-end single-request p50 and p95 under warm and cold cache conditions.
 
 \subsection{Novelty boundary}
 SMES and earlier deferral/cascade work already cover task-aware expert selection and cost-quality adaptation. A publishable contribution requires either a distinct reproducible method or stronger evidence that predictable heterogeneity and cost-aware feature acquisition improve a competitive frontier versus ordinary gates, static fusion and well-tuned rich experts. The current study is an exploratory analysis of the conditions for useful routing; no priority is claimed over those frameworks.
@@ -218,7 +271,7 @@ SMES and earlier deferral/cascade work already cover task-aware expert selection
 \item \textbf{Calibration cross-fitting.} Calibrators and gain heads use the same controller-training examples. A distinct calibration subset or cross-fitted calibrated predictions would make gain-target supervision more defensibly out of sample.\item \textbf{Reuse and uncertainty.} Standard and randomized cohorts were repeatedly inspected during iterative design; randomized exposure is in the same later logging period. Multiple seeds do not create independent time periods. The Phase-8 E3 comparison needs paired user-cluster confidence intervals and a frozen-policy, untouched later-period replication.
 \item \textbf{Task-safe deployment criterion.} The best randomized macro-BCE route does not pass both like guardrails in all seeds. Guardrail values should be recalculated against calibrated E3 within each evaluation cohort, rather than reused from raw E3 experiments.
 \item \textbf{Weak and rare positive-like evidence.} The controller-training set contains 3,227 positive likes among 177,270 requests (1.82\%); the randomized cohort has 283 among 60,000 (0.47\%). This amplifies label and gain variance and complicates threshold selection.
-\item \textbf{Baselines and generalization.} Static calibrated fusion has been tested and yields cohort-dependent quality changes (Table~\ref{tab:calibration}). Matched-information conventional classifiers/gates, cost-sensitive scheduling controls, more datasets/traffic periods, and a competitive SMES-style reference remain needed to establish methodological novelty.
+\item \textbf{Baselines and generalization.} Exp011 compares against a SMES-inspired baseline (Table~\ref{tab:smes_comparison}). Reproducing the original SMES gate and regularizer, testing matched-information conventional gates, and evaluating frozen policies on independent traffic would strengthen the comparison.
 \item \textbf{Serving limits.} The wider shared 40\% route increases randomized batch-1 p95 from 1.28 to 1.73 ms relative to E3 despite lowering batch-1,024 p50. CPU batch measurements cannot substitute for production p95/p99, concurrency, memory traffic, CPU-seconds, hardware diversity or cost. Task-mask selective execution was slow in these implementations, not proved impossible to optimize with fused kernels.
 \item \textbf{Open expert choices.} E2 remains a potential intermediate-cost fallback; a separately trained like specialist underperformed standalone despite oracle headroom; larger or specialized experts must justify added training and serving cost. Jointly trained early-exit routing from shared embeddings remains untested.
 \end{enumerate}
