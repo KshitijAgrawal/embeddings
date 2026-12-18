@@ -1,14 +1,12 @@
-# ExpertScaling — paper checkpoint v1.4
+# ExpertScaling — manuscript checkpoint
 
-**Working paper, not peer reviewed.** The manuscript is an evidence-aligned revision of v1.3 based on GitHub Experiment 007, 009, and 010 READMEs, results catalogs and selected training code.
+**Routing Between Heterogeneous Predictors: An Alternative to Sparse Mixtures of Experts for Multi-Task Recommendation**
 
-- `paper.tex` — editable LaTeX main source
-- `paper.pdf` — compiled two-column PDF
-- `figures/` — source figure used by the manuscript
-- `notes/CHANGELOG.md` — revisions and rationale
-- `notes/EXPERIMENT_STATUS.md` — prior research-status notes
-- `notes/GITHUB_AUDIT.md` — repository comparison and research caveats
+This checkpoint contains the revised working paper and its compiled PDF. Copy the complete folder to keep the source and figures together. The paper leads with the Exp011 comparison, reports the repeat timing sessions, and discusses feature acquisition and serving trade-offs.
 
-Build locally: `make` (requires `pdflatex` or `latexmk`). No code, experiments, or checkpoints were changed or executed in your GitHub repository.
+- `paper.pdf` is the compiled manuscript.
+- `paper.tex` is the editable LaTeX source.
+- `figures/` contains the manuscript figure.
+- `notes/` and `ABSTRACT_REVISION.md` preserve earlier research and revision notes.
 
-**Important interpretations:** Phase-8 exact 40% call points rank an entire held-out cohort and are not validation-locked live policies. The current best routed policy fails per-seed randomized like guardrails in one seed; batch-1 p95 regresses versus E3. Expert calibration and gain fitting reuse controller-training examples. Standard and randomized cohorts have been repeatedly examined during development.
+To rebuild locally, run `make` with `latexmk` and a LaTeX distribution installed. The revised comparison uses a local SMES-inspired baseline and reused KuaiRand-Pure cohorts. Published SMES and production feature-store latency remain outside the comparison.
