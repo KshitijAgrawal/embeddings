@@ -1,0 +1,610 @@
+{
+  "schema": 1,
+  "primary": {
+    "standard": "direct59_at_0.40",
+    "randomized": "wider_shared_at_0.60"
+  },
+  "policies": [
+    "e3_calibrated",
+    "compact_calibrated",
+    "direct59_at_0.40",
+    "wider_shared_at_0.40",
+    "wider_shared_at_0.60",
+    "independent_balanced_k4",
+    "shared_private_balanced_k4"
+  ],
+  "cohort_audit": {
+    "original_period_end_ms": 1652025130564,
+    "per_log_last_timestamp_ms": {
+      "early": 1650556328855,
+      "standard": 1652025130564,
+      "random": 1652025128763
+    },
+    "historical_input_sha256": {
+      "early": "5bb6eb0b3d9f47e5436cb5dc82ee1899b845ebf9750a5560b801e929e18bd41c",
+      "standard": "429e3b948828942e572f2c3a5be5a25799ffe75591d22d18cf417b9b534d31fd",
+      "random": "60b80994da969cd53da4d50c37ba3dafd6fb185df804c92c8410df34845a9d2c"
+    },
+    "first_historical_test_timestamp_ms": 1651670165053,
+    "recorded_randomized_cohorts": {
+      "exp003": 60000,
+      "exp004": 90000,
+      "exp005": 90000,
+      "exp006": 90000,
+      "exp007": 60000,
+      "exp008": 43857,
+      "exp009": 60000
+    },
+    "eligible_historical_standard": 57890,
+    "eligible_historical_standard_uncovered": 0,
+    "eligible_historical_randomized": 433857,
+    "eligible_historical_randomized_uncovered": 0
+  },
+  "source_report_sha256": "f60e182cee324dc04bead2f3090db6dceddf921cc687d67487368b07e6a71cda",
+  "seeds": {
+    "42": {
+      "e3": {
+        "name": "e3",
+        "seed": 42,
+        "architecture": "richer_attention",
+        "origin": "matched 420k baseline",
+        "path": "seed42/e3.pt",
+        "sha256": "5502c48849b549e875408b6cd07f56e3d318f8a6200d9b29e96eb2d3f532bb3c",
+        "parameters": 510851
+      },
+      "exp010": {
+        "compact": {
+          "best_epoch": 2,
+          "epochs_run": 5,
+          "validation_bce": 0.41201120615005493,
+          "validation_history": [
+            0.41316837072372437,
+            0.41201120615005493,
+            0.4192996919155121,
+            0.4314475655555725,
+            0.45078012347221375
+          ],
+          "checkpoint": "summary_checkpoints/seed42/multitask.pt",
+          "sha256": "72efb19a6126437466dd78a0edbb0d74d2b9ff8ac0a6b5bda60e0a652120c646"
+        },
+        "wider_shared": {
+          "path": "independent_router_checkpoints/seed42/shared42.pt",
+          "sha256": "69f3db8b55f0ae0f5bc39379fe9874dd663abd9c618cdd2f5bdad73f9b070851",
+          "parameters": 717
+        },
+        "direct59": {
+          "parameters": 1011,
+          "path": "compact_router_followup_checkpoints/seed42/direct59.pt",
+          "sha256": "087b418173cabcda3025ebb838abced9023d9a97e4673e040a5e805a3055b840"
+        },
+        "calibration_sha256": "cf5439d77b9a898e4f80fa43e2482dceb14cb1c425588e2d90cf42cbe0b38486",
+        "thresholds": {
+          "wider_shared_at_0.05": {
+            "validation_target": 0.05,
+            "threshold": 0.03559970110654831
+          },
+          "wider_shared_at_0.10": {
+            "validation_target": 0.1,
+            "threshold": 0.02687257155776024
+          },
+          "wider_shared_at_0.20": {
+            "validation_target": 0.2,
+            "threshold": 0.018459154292941093
+          },
+          "wider_shared_at_0.40": {
+            "validation_target": 0.4,
+            "threshold": 0.01061793603003025
+          },
+          "wider_shared_at_0.60": {
+            "validation_target": 0.6,
+            "threshold": 0.006021970883011818
+          },
+          "wider_shared_at_0.80": {
+            "validation_target": 0.8,
+            "threshold": 0.0021195048466324806
+          },
+          "direct59_at_0.05": {
+            "validation_target": 0.05,
+            "threshold": 0.020413808524608612
+          },
+          "direct59_at_0.10": {
+            "validation_target": 0.1,
+            "threshold": 0.014964007772505283
+          },
+          "direct59_at_0.20": {
+            "validation_target": 0.2,
+            "threshold": 0.00920887477695942
+          },
+          "direct59_at_0.40": {
+            "validation_target": 0.4,
+            "threshold": 0.00344271888025105
+          },
+          "direct59_at_0.60": {
+            "validation_target": 0.6,
+            "threshold": -7.75714943301864e-05
+          },
+          "direct59_at_0.80": {
+            "validation_target": 0.8,
+            "threshold": -0.0038628545589745045
+          }
+        },
+        "archival_macro_bce": {
+          "standard_reused": {
+            "compact_calibrated": 0.41936544724749414,
+            "e3_calibrated": 0.4177799228829957
+          },
+          "random_new": {
+            "compact_calibrated": 0.36539016804342545,
+            "e3_calibrated": 0.35889345300132075
+          }
+        }
+      },
+      "baselines": {
+        "independent_balanced_k4": {
+          "best_epoch": 1,
+          "validation_bce_history": [
+            0.4103424549102783,
+            0.4124002456665039,
+            0.424448698759079,
+            0.44206997752189636,
+            0.4916050434112549,
+            0.5403852462768555,
+            0.6041994690895081,
+            0.7064220309257507,
+            0.7207773327827454,
+            0.832626461982727,
+            0.8745472431182861,
+            0.9187115430831909
+          ],
+          "spec": {
+            "name": "independent_balanced_k4",
+            "top_k": 4,
+            "shared": 0,
+            "balance": 0.02
+          },
+          "parameters": 542139,
+          "gate_parameters": 792,
+          "calibration": {
+            "intercept": [
+              -0.1990659385919571,
+              0.004973843228071928,
+              -0.2419508844614029
+            ],
+            "scale": [
+              0.9483116865158081,
+              1.0467535257339478,
+              0.8465480208396912
+            ]
+          },
+          "checkpoint": "checkpoints/seed42/independent_balanced_k4.pt",
+          "sha256": "cc675cbef2cbedcafd2da3151fcaf3e41776a2edc11c7bcba41e20fe2b65bfbc"
+        },
+        "shared_private_balanced_k4": {
+          "best_epoch": 1,
+          "validation_bce_history": [
+            0.41091737151145935,
+            0.4122580587863922,
+            0.42467913031578064,
+            0.44228506088256836,
+            0.4880046844482422,
+            0.5394400954246521,
+            0.5955814123153687,
+            0.696991503238678,
+            0.7199715971946716,
+            0.8165147304534912,
+            0.8836864829063416,
+            0.9069256782531738
+          ],
+          "spec": {
+            "name": "shared_private_balanced_k4",
+            "top_k": 4,
+            "shared": 3,
+            "balance": 0.02
+          },
+          "parameters": 542139,
+          "gate_parameters": 792,
+          "calibration": {
+            "intercept": [
+              -0.19131521880626678,
+              0.03532649949193001,
+              -0.2574540972709656
+            ],
+            "scale": [
+              0.8736621737480164,
+              1.1147009134292603,
+              0.8873734474182129
+            ]
+          },
+          "checkpoint": "checkpoints/seed42/shared_private_balanced_k4.pt",
+          "sha256": "258df26a447df0e32605b37d690380bf136ec075f69a868d441698ed73b77a30"
+        }
+      },
+      "historical_fingerprints": {
+        "calibration": "3243dd99b6c3cc33ae3c4988581246f4c28de4853d618bcb7b8a915fb357cdc5",
+        "validation": "1cadbda31dd7ffac7ca7fad2f8b91eeb2b01ed87f52518028a342836342fadf8",
+        "standard_reused": "47c2b84ee23a868e745bcac55256d3354c4688df73e5ae133eb7f58378a1d572",
+        "random_new": "85b45967bd12164c073f72a5913b6e3d796a17b072b67b2a0348ece13efddd10"
+      }
+    },
+    "43": {
+      "e3": {
+        "name": "e3",
+        "seed": 43,
+        "architecture": "richer_attention",
+        "origin": "matched 420k baseline",
+        "path": "seed43/e3.pt",
+        "sha256": "0c657109506ec8389694f29896089b0b2a3cbeca8a47bfada165ec626c4eff5e",
+        "parameters": 511651
+      },
+      "exp010": {
+        "compact": {
+          "best_epoch": 1,
+          "epochs_run": 4,
+          "validation_bce": 0.41440877318382263,
+          "validation_history": [
+            0.41440877318382263,
+            0.4161621630191803,
+            0.41901054978370667,
+            0.43158888816833496
+          ],
+          "checkpoint": "summary_checkpoints/seed43/multitask.pt",
+          "sha256": "f22b8ba40f2d4ea9287da06bb2acb4be8427824989f0b720529d8ed94b51e136"
+        },
+        "wider_shared": {
+          "path": "independent_router_checkpoints/seed43/shared42.pt",
+          "sha256": "f1cccce15a1df3b2028185914be17ed908693edbdd24a9fe3ac65ac04c276558",
+          "parameters": 717
+        },
+        "direct59": {
+          "parameters": 1011,
+          "path": "compact_router_followup_checkpoints/seed43/direct59.pt",
+          "sha256": "2f603b51128a99c6b82e4904d1d989f2d1320ae7fb61115bb3ca64a0fe466130"
+        },
+        "calibration_sha256": "cf5439d77b9a898e4f80fa43e2482dceb14cb1c425588e2d90cf42cbe0b38486",
+        "thresholds": {
+          "wider_shared_at_0.05": {
+            "validation_target": 0.05,
+            "threshold": 0.034926049411296844
+          },
+          "wider_shared_at_0.10": {
+            "validation_target": 0.1,
+            "threshold": 0.024676021188497543
+          },
+          "wider_shared_at_0.20": {
+            "validation_target": 0.2,
+            "threshold": 0.015874437987804413
+          },
+          "wider_shared_at_0.40": {
+            "validation_target": 0.4,
+            "threshold": 0.008830511011183262
+          },
+          "wider_shared_at_0.60": {
+            "validation_target": 0.6,
+            "threshold": 0.005267576314508915
+          },
+          "wider_shared_at_0.80": {
+            "validation_target": 0.8,
+            "threshold": 0.0024714083410799503
+          },
+          "direct59_at_0.05": {
+            "validation_target": 0.05,
+            "threshold": 0.01745085045695305
+          },
+          "direct59_at_0.10": {
+            "validation_target": 0.1,
+            "threshold": 0.012508169747889042
+          },
+          "direct59_at_0.20": {
+            "validation_target": 0.2,
+            "threshold": 0.008154881186783314
+          },
+          "direct59_at_0.40": {
+            "validation_target": 0.4,
+            "threshold": 0.0037579569034278393
+          },
+          "direct59_at_0.60": {
+            "validation_target": 0.6,
+            "threshold": 0.00043265620479360223
+          },
+          "direct59_at_0.80": {
+            "validation_target": 0.8,
+            "threshold": -0.003350981744006276
+          }
+        },
+        "archival_macro_bce": {
+          "standard_reused": {
+            "compact_calibrated": 0.42042394348134365,
+            "e3_calibrated": 0.417486591086721
+          },
+          "random_new": {
+            "compact_calibrated": 0.36827607523345807,
+            "e3_calibrated": 0.35823479397390434
+          }
+        }
+      },
+      "baselines": {
+        "independent_balanced_k4": {
+          "best_epoch": 2,
+          "validation_bce_history": [
+            0.41457387804985046,
+            0.4115389883518219,
+            0.4187070429325104,
+            0.4384430944919586,
+            0.4670427143573761,
+            0.5118952393531799,
+            0.5799170732498169,
+            0.6293602585792542,
+            0.7243325710296631,
+            0.7915775775909424,
+            0.8717093467712402,
+            0.9423341751098633
+          ],
+          "spec": {
+            "name": "independent_balanced_k4",
+            "top_k": 4,
+            "shared": 0,
+            "balance": 0.02
+          },
+          "parameters": 542939,
+          "gate_parameters": 792,
+          "calibration": {
+            "intercept": [
+              -0.09101913869380951,
+              -0.5365644693374634,
+              -0.19162806868553162
+            ],
+            "scale": [
+              0.7997301816940308,
+              0.8554453253746033,
+              0.792732298374176
+            ]
+          },
+          "checkpoint": "checkpoints/seed43/independent_balanced_k4.pt",
+          "sha256": "e83762a26e6b50eebaf4c0e75340c611873827f29179c62af7901d242a90aedd"
+        },
+        "shared_private_balanced_k4": {
+          "best_epoch": 2,
+          "validation_bce_history": [
+            0.4187931716442108,
+            0.41343367099761963,
+            0.4193402826786041,
+            0.43577829003334045,
+            0.46018874645233154,
+            0.4988386332988739,
+            0.5773458480834961,
+            0.6179424524307251,
+            0.7147760391235352,
+            0.7774633765220642,
+            0.869196355342865,
+            0.935332715511322
+          ],
+          "spec": {
+            "name": "shared_private_balanced_k4",
+            "top_k": 4,
+            "shared": 3,
+            "balance": 0.02
+          },
+          "parameters": 542939,
+          "gate_parameters": 792,
+          "calibration": {
+            "intercept": [
+              -0.06752339005470276,
+              -0.44782155752182007,
+              -0.17550891637802124
+            ],
+            "scale": [
+              0.7353147268295288,
+              0.8720946311950684,
+              0.7664623856544495
+            ]
+          },
+          "checkpoint": "checkpoints/seed43/shared_private_balanced_k4.pt",
+          "sha256": "15b9604fab36dd3aa4d0bac1e29daacd2adc05e77f0691d04de09db615d6824d"
+        }
+      },
+      "historical_fingerprints": {
+        "calibration": "26ecdbd409c8501c38b81c95cd3d063e40cedd3b61ffd8f9c35a316e5f29a620",
+        "validation": "294e2967ce4fbb942fbb57d78de88166c51d5c73a9bcfd3ad2a0970e0cd46476",
+        "standard_reused": "4a70174b36ab184df88199f90056b1d26ac009527593dbd622c67c37eeb322c3",
+        "random_new": "85b45967bd12164c073f72a5913b6e3d796a17b072b67b2a0348ece13efddd10"
+      }
+    },
+    "44": {
+      "e3": {
+        "name": "e3",
+        "seed": 44,
+        "architecture": "richer_attention",
+        "origin": "matched 420k baseline",
+        "path": "seed44/e3.pt",
+        "sha256": "7ecf4a04d0555d4be1ddf20a1621c007f04691774544878de2bd1b781d08b258",
+        "parameters": 511331
+      },
+      "exp010": {
+        "compact": {
+          "best_epoch": 2,
+          "epochs_run": 5,
+          "validation_bce": 0.4143896996974945,
+          "validation_history": [
+            0.4152451455593109,
+            0.4143896996974945,
+            0.41692352294921875,
+            0.4237508177757263,
+            0.44536882638931274
+          ],
+          "checkpoint": "summary_checkpoints/seed44/multitask.pt",
+          "sha256": "1c53f6c7b617a12f02bc6477502cdbf1f4bb6668943091e9c9d97029665ffa95"
+        },
+        "wider_shared": {
+          "path": "independent_router_checkpoints/seed44/shared42.pt",
+          "sha256": "2a5b85603c27c61763864d7931fc3bb102115e2cf11c4cb41da872f8c80164a5",
+          "parameters": 717
+        },
+        "direct59": {
+          "parameters": 1011,
+          "path": "compact_router_followup_checkpoints/seed44/direct59.pt",
+          "sha256": "6c73449d6bcdc3b1bd5a8772b0a5bb53878c18b9dffae6f3ebce9f503ffbc79a"
+        },
+        "calibration_sha256": "cf5439d77b9a898e4f80fa43e2482dceb14cb1c425588e2d90cf42cbe0b38486",
+        "thresholds": {
+          "wider_shared_at_0.05": {
+            "validation_target": 0.05,
+            "threshold": 0.031019093468785286
+          },
+          "wider_shared_at_0.10": {
+            "validation_target": 0.1,
+            "threshold": 0.021785510703921318
+          },
+          "wider_shared_at_0.20": {
+            "validation_target": 0.2,
+            "threshold": 0.013716494664549828
+          },
+          "wider_shared_at_0.40": {
+            "validation_target": 0.4,
+            "threshold": 0.007662215270102024
+          },
+          "wider_shared_at_0.60": {
+            "validation_target": 0.6,
+            "threshold": 0.004184127319604158
+          },
+          "wider_shared_at_0.80": {
+            "validation_target": 0.8,
+            "threshold": 0.0009393836371600628
+          },
+          "direct59_at_0.05": {
+            "validation_target": 0.05,
+            "threshold": 0.021761003881692886
+          },
+          "direct59_at_0.10": {
+            "validation_target": 0.1,
+            "threshold": 0.015479674562811852
+          },
+          "direct59_at_0.20": {
+            "validation_target": 0.2,
+            "threshold": 0.00910178292542696
+          },
+          "direct59_at_0.40": {
+            "validation_target": 0.4,
+            "threshold": 0.0026801894418895245
+          },
+          "direct59_at_0.60": {
+            "validation_target": 0.6,
+            "threshold": -0.0007818296435289085
+          },
+          "direct59_at_0.80": {
+            "validation_target": 0.8,
+            "threshold": -0.004530866630375385
+          }
+        },
+        "archival_macro_bce": {
+          "standard_reused": {
+            "compact_calibrated": 0.4203131326041251,
+            "e3_calibrated": 0.4177644602797627
+          },
+          "random_new": {
+            "compact_calibrated": 0.3678993797169555,
+            "e3_calibrated": 0.35926055611287644
+          }
+        }
+      },
+      "baselines": {
+        "independent_balanced_k4": {
+          "best_epoch": 1,
+          "validation_bce_history": [
+            0.4150589406490326,
+            0.4156554639339447,
+            0.4247412383556366,
+            0.44514909386634827,
+            0.48464053869247437,
+            0.5586991310119629,
+            0.6351142525672913,
+            0.7364842891693115,
+            0.800798237323761,
+            0.8873736262321472,
+            1.0140457153320312,
+            1.0615971088409424
+          ],
+          "spec": {
+            "name": "independent_balanced_k4",
+            "top_k": 4,
+            "shared": 0,
+            "balance": 0.02
+          },
+          "parameters": 542619,
+          "gate_parameters": 792,
+          "calibration": {
+            "intercept": [
+              0.04989837110042572,
+              0.055815212428569794,
+              -0.04885100573301315
+            ],
+            "scale": [
+              0.900987446308136,
+              0.9854964017868042,
+              0.871707558631897
+            ]
+          },
+          "checkpoint": "checkpoints/seed44/independent_balanced_k4.pt",
+          "sha256": "2e40038703fd4d83988074af5128c2d160065e9630bd75deba863039dd8e277c"
+        },
+        "shared_private_balanced_k4": {
+          "best_epoch": 2,
+          "validation_bce_history": [
+            0.4203145503997803,
+            0.4147668778896332,
+            0.42361387610435486,
+            0.4411723017692566,
+            0.47961753606796265,
+            0.5386080741882324,
+            0.6129350662231445,
+            0.6849432587623596,
+            0.7588348984718323,
+            0.8592610955238342,
+            0.9998675584793091,
+            1.0449162721633911
+          ],
+          "spec": {
+            "name": "shared_private_balanced_k4",
+            "top_k": 4,
+            "shared": 3,
+            "balance": 0.02
+          },
+          "parameters": 542619,
+          "gate_parameters": 792,
+          "calibration": {
+            "intercept": [
+              -0.1332969069480896,
+              -0.28391310572624207,
+              -0.29270195960998535
+            ],
+            "scale": [
+              0.7944592237472534,
+              0.909760057926178,
+              0.7582976222038269
+            ]
+          },
+          "checkpoint": "checkpoints/seed44/shared_private_balanced_k4.pt",
+          "sha256": "5e545a90428d6a5419c9a606989d1d8a1375dd5866739d809f140bc8e7e59ed3"
+        }
+      },
+      "historical_fingerprints": {
+        "calibration": "65d25a29cee432d0e44326dec0ae7f1ee6a08a4010f278c37a1194642758fca5",
+        "validation": "3e46076626e1224c57f03c88586193bf494f05b8d06609fef5705cac46344668",
+        "standard_reused": "b408818ca2d953135497944f4ea712bcefeea9b7d206376261f7d8bcde5e6943",
+        "random_new": "85b45967bd12164c073f72a5913b6e3d796a17b072b67b2a0348ece13efddd10"
+      }
+    }
+  },
+  "decision_rule": {
+    "macro_bce_delta_ci95_upper_below": 0,
+    "like_bce_max_delta": 0.001,
+    "like_ap_min_delta": -0.005,
+    "batch1024_p50_max_fraction_of_e3": 1.0,
+    "all_seeds_pass": true
+  },
+  "timing": {
+    "threads": 4,
+    "batch1_trials": 400,
+    "batch1024_trials": 84
+  },
+  "minimum_requests_per_cohort": 1024
+}

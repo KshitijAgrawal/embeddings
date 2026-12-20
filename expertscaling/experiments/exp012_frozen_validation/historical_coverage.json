@@ -1,0 +1,27 @@
+{
+  "original_period_end_ms": 1652025130564,
+  "per_log_last_timestamp_ms": {
+    "early": 1650556328855,
+    "standard": 1652025130564,
+    "random": 1652025128763
+  },
+  "historical_input_sha256": {
+    "early": "5bb6eb0b3d9f47e5436cb5dc82ee1899b845ebf9750a5560b801e929e18bd41c",
+    "standard": "429e3b948828942e572f2c3a5be5a25799ffe75591d22d18cf417b9b534d31fd",
+    "random": "60b80994da969cd53da4d50c37ba3dafd6fb185df804c92c8410df34845a9d2c"
+  },
+  "first_historical_test_timestamp_ms": 1651670165053,
+  "recorded_randomized_cohorts": {
+    "exp003": 60000,
+    "exp004": 90000,
+    "exp005": 90000,
+    "exp006": 90000,
+    "exp007": 60000,
+    "exp008": 43857,
+    "exp009": 60000
+  },
+  "eligible_historical_standard": 57890,
+  "eligible_historical_standard_uncovered": 0,
+  "eligible_historical_randomized": 433857,
+  "eligible_historical_randomized_uncovered": 0
+}
