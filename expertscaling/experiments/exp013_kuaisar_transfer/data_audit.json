@@ -1,0 +1,94 @@
+{
+  "bytes": 567946737,
+  "first_local_timestamp": "2023-05-22T14:50:00.151000+08:00",
+  "last_local_timestamp": "2023-05-31T14:49:34.249000+08:00",
+  "totals": {
+    "rows": 7493101,
+    "valid": 7493101,
+    "valid_duration": 7213472,
+    "valid_play": 7493101,
+    "usable_watch_ratio": 7213472
+  },
+  "daily": {
+    "2023-05-22": {
+      "rows": 469998,
+      "valid": 469998,
+      "valid_duration": 451544,
+      "valid_play": 469998,
+      "usable_watch_ratio": 451544,
+      "role": "development"
+    },
+    "2023-05-23": {
+      "rows": 768819,
+      "valid": 768819,
+      "valid_duration": 738764,
+      "valid_play": 768819,
+      "usable_watch_ratio": 738764,
+      "role": "development"
+    },
+    "2023-05-24": {
+      "rows": 515743,
+      "valid": 515743,
+      "valid_duration": 496827,
+      "valid_play": 515743,
+      "usable_watch_ratio": 496827,
+      "role": "development"
+    },
+    "2023-05-25": {
+      "rows": 709386,
+      "valid": 709386,
+      "valid_duration": 684420,
+      "valid_play": 709386,
+      "usable_watch_ratio": 684420,
+      "role": "development"
+    },
+    "2023-05-26": {
+      "rows": 897198,
+      "valid": 897198,
+      "valid_duration": 864382,
+      "valid_play": 897198,
+      "usable_watch_ratio": 864382,
+      "role": "development"
+    },
+    "2023-05-27": {
+      "rows": 1226428,
+      "valid": 1226428,
+      "valid_duration": 1177125,
+      "valid_play": 1226428,
+      "usable_watch_ratio": 1177125,
+      "role": "development"
+    },
+    "2023-05-28": {
+      "rows": 1164595,
+      "valid": 1164595,
+      "valid_duration": 1119205,
+      "valid_play": 1164595,
+      "usable_watch_ratio": 1119205,
+      "role": "development"
+    },
+    "2023-05-29": {
+      "rows": 725753,
+      "valid": 725753,
+      "valid_duration": 699543,
+      "valid_play": 725753,
+      "usable_watch_ratio": 699543,
+      "role": "development"
+    },
+    "2023-05-30": {
+      "rows": 753865,
+      "valid": 753865,
+      "valid_duration": 729417,
+      "valid_play": 753865,
+      "usable_watch_ratio": 729417,
+      "role": "test"
+    },
+    "2023-05-31": {
+      "rows": 261316,
+      "valid": 261316,
+      "valid_duration": 252245,
+      "valid_play": 261316,
+      "usable_watch_ratio": 252245,
+      "role": "test"
+    }
+  }
+}
