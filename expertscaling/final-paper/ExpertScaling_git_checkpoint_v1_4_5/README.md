@@ -1,0 +1,22 @@
+# ExpertScaling — manuscript checkpoint v1.4.5
+
+**Routing Between Heterogeneous Predictors: An Alternative to Sparse Mixtures of Experts for Multi-Task Recommendation**
+
+This checkpoint contains the revised working paper and its compiled PDF. Copy the complete folder to keep the source and figures together. The paper leads with the Exp011 comparison, reports the repeat timing sessions, and discusses feature acquisition and serving trade-offs.
+
+Version 1.4.2 adds the fixed 40% versus 55% E3 quota experiment. Its table reports macro BCE, like BCE and AP, like guardrail pass counts, and batch p50 and p95.
+
+Version 1.4.3 adds the follow-up with the published SMES gate and balancing equations, including the paired BCE comparisons and the single-request versus batch trade-off.
+
+Version 1.4.4 adds the chronological KuaiSAR-small experiment. Its table includes macro and per-task BCE, realized heavy-call rates, like guardrails, and single-request and batch p50/p95. The abstract and conclusion report the higher single-request p95 alongside the quality and batch gains.
+
+The practical serving comparison also covers independent hardware placement across device types and accelerator generations. It includes an example with the light model on H100 GPUs and the heavy model on Blackwell B200 GPUs. The measured results use CPU inference.
+
+Version 1.4.5 adds pooled AUC and within-user GAUC for KuaiSAR-small, paired user-cluster intervals for BCE and ranking metrics, and the cascade-versus-direct comparison on like ranking. The companion Exp013 artifacts contain the full per-task intervals and replay code.
+
+- `paper.pdf` is the compiled manuscript.
+- `paper.tex` is the editable LaTeX source.
+- `figures/` contains the manuscript figure.
+- `notes/` and `ABSTRACT_REVISION.md` preserve earlier research and revision notes.
+
+To rebuild locally, run `make` with `latexmk` and a LaTeX distribution installed. The companion Exp013 folder contains the KuaiSAR-small preparation and benchmark scripts and the measured scorecards.

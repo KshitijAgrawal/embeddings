@@ -18,3 +18,5 @@ These results use 60,000 recommendation requests from May 30–31, 2023 and thre
 - The wider cascade’s 55% target increased realized calls to 48.9%, with higher macro BCE and slower timing across all four columns relative to its 40% target. These are temporal held-out results on sampled recommendation logs, with the dataset-specific 18-second long-view label and one CPU benchmark configuration.
 
 [Summary CSV](results/summary.csv) · [Per-seed CSV](results/per_seed.csv) · [Run report](results/report.json) · [Reproduction instructions](README.md)
+
+[Paired user-cluster BCE intervals](CONFIDENCE.md) quantify the uncertainty in the wider cascade's macro and task-level differences.

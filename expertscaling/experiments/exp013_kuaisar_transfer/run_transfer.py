@@ -68,22 +68,9 @@ def train(model, train_features, train_labels, val_features, val_labels, seed, e
     return dict(best_epoch=chosen, epochs_run=epoch, validation_bce=best)
 
 
-def run(args):
-    repo = args.repo
-    exp010 = repo / 'experiments/exp010_expert_heterogeneity'
-    sys.path[:0] = [str(repo / 'models'), str(exp010), str(repo / 'experiments/exp011_smes_fidelity')]
-    from compact_e3_fusion import arrays, fit, Fusion
-    from compact_router_followup import RouterSuite, fit_head
-    from independent_task_routers import fit_mlp
-    from oracle_diagnostic import load_script
-    from reporting import TIMING, aggregate_measures, evaluate, flatten, pieces, write_csv
-    from run_experiment import model_policy
+def make_store(cohorts, manifest):
     from runtime.baseline import features as collector
-    from runtime.baseline.models import BehavioralExpert
     from runtime.feature_store import FrozenStore
-    from sparse_experts import MultiTaskExperts, Spec
-    from summary_expert import SummaryExpert, summary_inputs
-    from task_aware_upgrade import TaskAware
 
     # Same frozen-time summary as FrozenStore.past_statistics, batched by entity.
     class KuaiSARStore(FrozenStore):
@@ -95,21 +82,40 @@ def run(args):
             values = np.column_stack((np.log1p(count) / 8, (outcomes + [4, .2, 3]) / (count[:, None] + 10)))
             return np.vstack((values, [0, .4, .02, .3])).astype(np.float32)
 
-    args.output.mkdir(parents=True, exist_ok=True)
-    if any(args.output.iterdir()):
-        raise ValueError('Choose a new or empty run directory.')
-    manifest = json.loads((args.cohorts / 'manifest.json').read_text(encoding='utf-8'))
-    cohorts = load_cohorts(args.cohorts, manifest)
     raw_history, history_labels, history_watch = cohorts['history']
     history = pd.DataFrame(raw_history, columns=KEYS)
     history[list(TASKS)] = history_labels
     history['play_time_ms'] = np.where(history_watch[:, 1] > 0, history_watch[:, 0], 0)
     history['duration_ms'] = history_watch[:, 1]
-    train_raw, train_labels, _ = cohorts['model_train']
-    val_raw, val_labels, _ = cohorts['model_validation']
+    train_raw = cohorts['model_train'][0]
     # Only training data define the model ID vocabulary.
     users, items = (pd.Index(np.unique(train_raw[:, col])) for col in (0, 1))
-    store = KuaiSARStore(history, users, items, manifest['history_cutoff_ms'] - 1, collector)
+    return KuaiSARStore(history, users, items, manifest['history_cutoff_ms'] - 1, collector)
+
+
+def run(args):
+    repo = args.repo
+    exp010 = repo / 'experiments/exp010_expert_heterogeneity'
+    sys.path[:0] = [str(repo / 'models'), str(exp010), str(repo / 'experiments/exp011_smes_fidelity')]
+    from compact_e3_fusion import arrays, fit, Fusion
+    from compact_router_followup import RouterSuite, fit_head
+    from independent_task_routers import fit_mlp
+    from oracle_diagnostic import load_script
+    from reporting import TIMING, aggregate_measures, evaluate, flatten, pieces, write_csv
+    from run_experiment import model_policy
+    from runtime.baseline.models import BehavioralExpert
+    from sparse_experts import MultiTaskExperts, Spec
+    from summary_expert import SummaryExpert, summary_inputs
+    from task_aware_upgrade import TaskAware
+
+    args.output.mkdir(parents=True, exist_ok=True)
+    if any(args.output.iterdir()):
+        raise ValueError('Choose a new or empty run directory.')
+    manifest = json.loads((args.cohorts / 'manifest.json').read_text(encoding='utf-8'))
+    cohorts = load_cohorts(args.cohorts, manifest)
+    train_raw, train_labels, _ = cohorts['model_train']
+    val_raw, val_labels, _ = cohorts['model_validation']
+    store = make_store(cohorts, manifest)
     registry = SimpleNamespace(store=store)
 
     def compact_inputs(raw):

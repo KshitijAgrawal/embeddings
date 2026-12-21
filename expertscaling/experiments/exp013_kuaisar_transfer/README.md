@@ -33,3 +33,13 @@ python -B -u run_transfer.py --repo $repo --cohorts ./prepared --output ./rerun
 ```
 
 The prepared cohorts and model checkpoints are local outputs. `manifest.json` records cohort counts, temporal bounds, and checksums. The completed run writes `summary.csv`, `per_seed.csv`, and `report.json` with per-seed calibration parameters and thresholds.
+
+## Paired BCE intervals
+
+```powershell
+python -B -u bootstrap_bce.py --repo $repo --cohorts ./prepared --source ./rerun --output ./confidence_rerun
+```
+
+This rescores the saved checkpoints on the original test cohort, verifies archived per-task BCE, and computes paired intervals using 10,000 resamples of whole users. See [the confidence analysis](CONFIDENCE.md) for the estimates and interpretation.
+
+The replay also verifies the archived pooled AUC and writes [AUC and GAUC results](RANKING.md) for all seven policies. It uses 2,000 shared user-cluster draws for paired AUC and GAUC intervals comparing the two 40%-target routers and always-heavy. Use `--ranking-draws 0` to skip the ranking intervals during a BCE-only replay.
