@@ -1,0 +1,202 @@
+{
+  "exploratory": true,
+  "cohorts": {
+    "source_bytes": 567946737,
+    "selection_seed": 13042,
+    "long_view": "playing_time >= 18000 milliseconds",
+    "embargo_ms": 1800000,
+    "history_cutoff_ms": 1684857600000,
+    "splits": {
+      "history": {
+        "window": [
+          "2023-05-22",
+          "2023-05-24"
+        ],
+        "available": 1238817,
+        "rows": 1238817,
+        "first_ms": 1684738200151,
+        "last_ms": 1684857597904,
+        "sha256": "53d4ed215e10f5c57f490145ad0f3abc4af0da67ffb8fcfa2f8681809be8a96d"
+      },
+      "model_train": {
+        "window": [
+          "2023-05-24",
+          "2023-05-27"
+        ],
+        "available": 2099046,
+        "rows": 120000,
+        "first_ms": 1684857602040,
+        "last_ms": 1685114996168,
+        "sha256": "6ad21ff7deaa8f507643719bcc65d8da18dcfe950b68a026e908cbb39991cf79"
+      },
+      "model_validation": {
+        "window": [
+          "2023-05-27",
+          "2023-05-27 12:00"
+        ],
+        "available": 382189,
+        "rows": 20000,
+        "first_ms": 1685116802146,
+        "last_ms": 1685158199676,
+        "sha256": "2f099760046856561b8b21e729606c7e65da79f6bbbf8b0ccd499547657c8780"
+      },
+      "calibration": {
+        "window": [
+          "2023-05-27 12:00",
+          "2023-05-28"
+        ],
+        "available": 788905,
+        "rows": 20000,
+        "first_ms": 1685160000105,
+        "last_ms": 1685201398445,
+        "sha256": "02bee18fc5527b820420653f39f8bb067bcca7032fd78311c55e8423a29b61f7"
+      },
+      "router_train": {
+        "window": [
+          "2023-05-28",
+          "2023-05-29"
+        ],
+        "available": 1150501,
+        "rows": 30000,
+        "first_ms": 1685203207598,
+        "last_ms": 1685287797092,
+        "sha256": "cec09b9fb2cce9a082521d346ed452a79c670300369c4996711d5979edbf7ffc"
+      },
+      "router_validation": {
+        "window": [
+          "2023-05-29",
+          "2023-05-30"
+        ],
+        "available": 710487,
+        "rows": 30000,
+        "first_ms": 1685289601065,
+        "last_ms": 1685374199494,
+        "sha256": "e0ff89c2966740ba412e1af78f58629b69f2b1cd635ea126b2bada5bb69b5241"
+      },
+      "test": {
+        "window": [
+          "2023-05-30",
+          "2023-06-01"
+        ],
+        "available": 1015181,
+        "rows": 60000,
+        "first_ms": 1685376001785,
+        "last_ms": 1685515758303,
+        "sha256": "218ca7a3cb781eb44df80734d269e9f94685e347f421c23494404006facc6144"
+      }
+    }
+  },
+  "target": 0.4,
+  "threads": 4,
+  "timing": [
+    [
+      1,
+      400
+    ],
+    [
+      1024,
+      84
+    ]
+  ],
+  "platform": "Windows-11-10.0.26300-SP0",
+  "pytorch": "2.9.0+cpu",
+  "quality_bootstrap_draws": 10000,
+  "flops": {
+    "compact": 11456,
+    "router": 1344,
+    "block": 12288,
+    "native_fixed": 258464,
+    "mix_per_block": 192
+  },
+  "runs": [
+    {
+      "seed": 42,
+      "epoch": 1,
+      "router_training": {
+        "best_epoch": 4,
+        "epochs_run": 7,
+        "validation_gain": 0.005312602770373305
+      },
+      "validation_rate": 0.4,
+      "sparse_cutoff": [
+        0.006212134845554829,
+        14574282044817848048
+      ],
+      "sparse_scale": [
+        1.13673996925354,
+        0.8085728287696838,
+        1.0803475379943848
+      ],
+      "sparse_offset": [
+        0.012303294613957405,
+        -0.49895527958869934,
+        -0.009618252515792847
+      ]
+    },
+    {
+      "seed": 43,
+      "epoch": 1,
+      "router_training": {
+        "best_epoch": 8,
+        "epochs_run": 11,
+        "validation_gain": 0.0031498071267707993
+      },
+      "validation_rate": 0.4,
+      "sparse_cutoff": [
+        0.007761308923363686,
+        15874277418776412140
+      ],
+      "sparse_scale": [
+        1.1044083833694458,
+        0.9456728100776672,
+        1.0406296253204346
+      ],
+      "sparse_offset": [
+        -0.025930941104888916,
+        -0.11570670455694199,
+        0.014691196382045746
+      ]
+    },
+    {
+      "seed": 44,
+      "epoch": 1,
+      "router_training": {
+        "best_epoch": 9,
+        "epochs_run": 12,
+        "validation_gain": 0.005587781594099771
+      },
+      "validation_rate": 0.4,
+      "sparse_cutoff": [
+        0.007248629815876484,
+        15693029505612054821
+      ],
+      "sparse_scale": [
+        1.0063879489898682,
+        0.8894081115722656,
+        0.8280664682388306
+      ],
+      "sparse_offset": [
+        -0.03524905443191528,
+        -0.6493511199951172,
+        -0.24796980619430542
+      ]
+    }
+  ],
+  "dense_reference_checkpoint_hashes": {
+    "42": {
+      "native_mmoe.pt": "c2b27fe82228c012f26756c59fed1f79fecb45e15b1f098f71771f0b624b9018",
+      "compact.pt": "66a1d850e1d185ddc1641dfad00140d6ed50fac6c7e61ec269e669718da30af5",
+      "router.pt": "477023da202a90b7ce9d3155b41c6436faacf8d828ebfe1057d7cdff169c544b"
+    },
+    "43": {
+      "native_mmoe.pt": "5c8d614047fd92cc7ecd440559395641f297fe90ecd4b31b6d4dc0fe34a6ebe5",
+      "compact.pt": "b61b51adfa3bf3fc235d118908ead78d3c8a46ed6cfcdbf3730071b9a1cd0ba2",
+      "router.pt": "b5e4d232eadeebbfabc94d86c2c857b424133c3d28e9e27fec6ba9b27437ba3f"
+    },
+    "44": {
+      "native_mmoe.pt": "beade58be88074f21d23eff85cb5338e307c6388c39ab05cbaf294f200066bb7",
+      "compact.pt": "e1db79fe7df5494e524efb084022f514dfe8652ea18215808e3048aa69d774d1",
+      "router.pt": "0ddad0acdf98b5df8cc3bf8f74bb96ab732b38e273b6e72154b6cde2227da87c"
+    }
+  }
+}
