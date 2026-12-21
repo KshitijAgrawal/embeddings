@@ -1,0 +1,297 @@
+{
+  "requests": 60000,
+  "users": 7264,
+  "model_seeds": [
+    42,
+    43,
+    44
+  ],
+  "bootstrap_seed": 15043,
+  "bce_draws": 10000,
+  "ranking_draws": 2000,
+  "test_sha256": "218ca7a3cb781eb44df80734d269e9f94685e347f421c23494404006facc6144",
+  "bce_intervals": [
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "wider_shared_0.40",
+      "task": "macro",
+      "metric": "bce",
+      "delta": 0.002504322861794761,
+      "ci95_low": 0.0011301050857980529,
+      "ci95_high": 0.003911901774511494,
+      "draws": 10000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "wider_shared_0.40",
+      "task": "is_click",
+      "metric": "bce",
+      "delta": 0.00277572514962507,
+      "ci95_low": 0.0006075590428649545,
+      "ci95_high": 0.0050353240660979855,
+      "draws": 10000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "wider_shared_0.40",
+      "task": "is_like",
+      "metric": "bce",
+      "delta": 0.003110463939786775,
+      "ci95_low": 0.0013378624481428267,
+      "ci95_high": 0.004788097355431411,
+      "draws": 10000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "wider_shared_0.40",
+      "task": "long_view",
+      "metric": "bce",
+      "delta": 0.0016267794959705579,
+      "ci95_low": -0.00010642941905847837,
+      "ci95_high": 0.0033761221476386718,
+      "draws": 10000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "direct59_0.40",
+      "task": "macro",
+      "metric": "bce",
+      "delta": 0.00199243155104222,
+      "ci95_low": 0.0005686402420542335,
+      "ci95_high": 0.003444203482929439,
+      "draws": 10000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "direct59_0.40",
+      "task": "is_click",
+      "metric": "bce",
+      "delta": 0.0019932967698488594,
+      "ci95_low": -0.00022512188088439397,
+      "ci95_high": 0.0043317505037474575,
+      "draws": 10000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "direct59_0.40",
+      "task": "is_like",
+      "metric": "bce",
+      "delta": 0.0035352952258853594,
+      "ci95_low": 0.001856264364784919,
+      "ci95_high": 0.0052350352153257345,
+      "draws": 10000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "direct59_0.40",
+      "task": "long_view",
+      "metric": "bce",
+      "delta": 0.00044870265739058,
+      "ci95_low": -0.0013669943008519047,
+      "ci95_high": 0.002289282383428712,
+      "draws": 10000
+    },
+    {
+      "policy": "native_dense_history_always",
+      "baseline": "always_heavy",
+      "task": "macro",
+      "metric": "bce",
+      "delta": -2.3640469442495477e-05,
+      "ci95_low": -0.001155989989649502,
+      "ci95_high": 0.0011427551025907855,
+      "draws": 10000
+    },
+    {
+      "policy": "native_dense_history_always",
+      "baseline": "always_heavy",
+      "task": "is_click",
+      "metric": "bce",
+      "delta": -0.00023409124125467687,
+      "ci95_low": -0.0021517394837117024,
+      "ci95_high": 0.001765128094690965,
+      "draws": 10000
+    },
+    {
+      "policy": "native_dense_history_always",
+      "baseline": "always_heavy",
+      "task": "is_like",
+      "metric": "bce",
+      "delta": 0.0014379327756025146,
+      "ci95_low": 0.00038453676841991715,
+      "ci95_high": 0.002503604547829484,
+      "draws": 10000
+    },
+    {
+      "policy": "native_dense_history_always",
+      "baseline": "always_heavy",
+      "task": "long_view",
+      "metric": "bce",
+      "delta": -0.0012747629426747321,
+      "ci95_low": -0.0027836429255465264,
+      "ci95_high": 0.0002698882984662266,
+      "draws": 10000
+    },
+    {
+      "policy": "native_sparse_history_always",
+      "baseline": "always_heavy",
+      "task": "macro",
+      "metric": "bce",
+      "delta": 4.352512403442007e-05,
+      "ci95_low": -0.0011023009923011764,
+      "ci95_high": 0.0012145753836851577,
+      "draws": 10000
+    },
+    {
+      "policy": "native_sparse_history_always",
+      "baseline": "always_heavy",
+      "task": "is_click",
+      "metric": "bce",
+      "delta": 0.00020961989295286746,
+      "ci95_low": -0.0017641059600595726,
+      "ci95_high": 0.002200911611226074,
+      "draws": 10000
+    },
+    {
+      "policy": "native_sparse_history_always",
+      "baseline": "always_heavy",
+      "task": "is_like",
+      "metric": "bce",
+      "delta": 0.0011919850469750907,
+      "ci95_low": 0.00023496895898275657,
+      "ci95_high": 0.0021700149726011217,
+      "draws": 10000
+    },
+    {
+      "policy": "native_sparse_history_always",
+      "baseline": "always_heavy",
+      "task": "long_view",
+      "metric": "bce",
+      "delta": -0.00127102956782501,
+      "ci95_low": -0.002846459938127777,
+      "ci95_high": 0.00034720532917188225,
+      "draws": 10000
+    }
+  ],
+  "ranking_intervals": [
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "wider_shared_0.40",
+      "task": "is_click",
+      "metric": "auc",
+      "delta": -0.008379902833780428,
+      "ci95_low": -0.012879714056684588,
+      "ci95_high": -0.0036690291128826007,
+      "draws": 2000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "direct59_0.40",
+      "task": "is_click",
+      "metric": "auc",
+      "delta": -0.008049366174698092,
+      "ci95_low": -0.01243529116891276,
+      "ci95_high": -0.0034204775058326083,
+      "draws": 2000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "wider_shared_0.40",
+      "task": "is_click",
+      "metric": "gauc",
+      "delta": -0.00427010738062128,
+      "ci95_low": -0.00737412467907427,
+      "ci95_high": -0.0012872979244442063,
+      "draws": 2000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "direct59_0.40",
+      "task": "is_click",
+      "metric": "gauc",
+      "delta": -0.0031080528929340323,
+      "ci95_low": -0.006154725769147157,
+      "ci95_high": -0.00013961439872265394,
+      "draws": 2000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "wider_shared_0.40",
+      "task": "is_like",
+      "metric": "auc",
+      "delta": -0.041776114690192045,
+      "ci95_low": -0.06118029696935172,
+      "ci95_high": -0.022180393428671903,
+      "draws": 2000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "direct59_0.40",
+      "task": "is_like",
+      "metric": "auc",
+      "delta": -0.04549748695308897,
+      "ci95_low": -0.06325406906753493,
+      "ci95_high": -0.02796044571168257,
+      "draws": 2000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "wider_shared_0.40",
+      "task": "is_like",
+      "metric": "gauc",
+      "delta": -0.012289697811081579,
+      "ci95_low": -0.024074333826816795,
+      "ci95_high": -0.0017602101142227186,
+      "draws": 2000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "direct59_0.40",
+      "task": "is_like",
+      "metric": "gauc",
+      "delta": -0.0029603846467548545,
+      "ci95_low": -0.013573875085886783,
+      "ci95_high": 0.007394095692018514,
+      "draws": 2000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "wider_shared_0.40",
+      "task": "long_view",
+      "metric": "auc",
+      "delta": -0.006240218444861667,
+      "ci95_low": -0.011089854305230504,
+      "ci95_high": -0.0012306640296557841,
+      "draws": 2000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "direct59_0.40",
+      "task": "long_view",
+      "metric": "auc",
+      "delta": -0.0033253606229596278,
+      "ci95_low": -0.008264929919296424,
+      "ci95_high": 0.0019965431317862142,
+      "draws": 2000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "wider_shared_0.40",
+      "task": "long_view",
+      "metric": "gauc",
+      "delta": -0.003431246429330459,
+      "ci95_low": -0.006996924607319946,
+      "ci95_high": 0.00019240349905203188,
+      "draws": 2000
+    },
+    {
+      "policy": "native_sparse_history_on_demand",
+      "baseline": "direct59_0.40",
+      "task": "long_view",
+      "metric": "gauc",
+      "delta": -0.002743236465626353,
+      "ci95_low": -0.0061386292310630225,
+      "ci95_high": 0.0008613168300856216,
+      "draws": 2000
+    }
+  ]
+}
