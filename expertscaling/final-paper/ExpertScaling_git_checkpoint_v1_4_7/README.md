@@ -1,0 +1,27 @@
+# ExpertScaling — manuscript checkpoint v1.4.7
+
+**Routing Between Heterogeneous Predictors**  
+Selective History Acquisition for Multi-Task Recommendation
+
+This checkpoint contains the working paper and its compiled PDF. Copy the complete folder to keep the source and figures together.
+
+Version 1.4.7 adds Exp016, the Compact-to-native-MMoE cascade. It compares the refitted cascade with always-on use of the same native MMoE at a 40% validation history target and reports paired intervals for macro BCE and like GAUC, plus single-request and batch p50/p95. It describes which quality and latency trade-offs recur when switching the heavy predictor from E3 to native MMoE.
+
+Version 1.4.2 adds the fixed 40% versus 55% E3 quota experiment. Its table reports macro BCE, like BCE and AP, like guardrail pass counts, and batch p50 and p95.
+
+Version 1.4.3 adds the follow-up with the published SMES gate and balancing equations, including the paired BCE comparisons and the single-request versus batch trade-off.
+
+Version 1.4.4 adds the chronological KuaiSAR-small experiment. Its table includes macro and per-task BCE, realized heavy-call rates, like guardrails, and single-request and batch p50/p95. The abstract and conclusion report the higher single-request p95 alongside the quality and batch gains.
+
+The practical serving comparison also covers independent hardware placement across device types and accelerator generations. It includes an example with the light model on H100 GPUs and the heavy model on Blackwell B200 GPUs. The measured results use CPU inference.
+
+Version 1.4.5 adds pooled AUC and within-user GAUC for KuaiSAR-small, paired user-cluster intervals for BCE and ranking metrics, and the cascade-versus-direct comparison on like ranking. The companion Exp013 artifacts contain the full per-task intervals and replay code.
+
+Version 1.4.6 leads with the separate Exp015 comparison of selective history acquisition. It describes the native MMoE's joint gate training, feature masking, parameter counts, and fitting budget. It compares whole-predictor routing and native MMoE with access to the same raw inputs, including paired intervals for like ranking and BCE. Compact and E3 are the model pair used to evaluate the routing design. The KuaiRand-Pure systems with different inputs are labeled exploratory, and the original Exp013 results remain in the manuscript.
+
+- `paper.pdf` is the compiled manuscript.
+- `paper.tex` is the editable LaTeX source.
+- `figures/` contains the manuscript figure.
+- `notes/` and `ABSTRACT_REVISION.md` preserve earlier research and revision notes.
+
+To rebuild locally, run `make` with `latexmk` and a LaTeX distribution installed. The companion Exp013 folder contains the KuaiSAR-small preparation and benchmark scripts and the measured scorecards.
