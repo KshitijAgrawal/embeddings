@@ -1,0 +1,704 @@
+\documentclass[final,5p,numbers]{elsarticle}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,booktabs,array,multirow,graphicx}
+\usepackage{xcolor,hyperref,enumitem,balance}
+\hypersetup{colorlinks=true,urlcolor=blue!55!black,linkcolor=blue!55!black,citecolor=blue!55!black}
+\setlength{\emergencystretch}{2em}
+\makeatletter
+\newcommand{\inlineTableCaption}[1]{\def\@captype{table}\caption{#1}}
+\makeatother
+\newcommand{\comp}{\textsc{Compact}}
+\newcommand{\rich}{\textsc{E3}}
+\newcommand{\bce}{\mathrm{BCE}}
+\newcommand{\head}[1]{\noindent\textbf{#1.}\enspace}
+\begin{document}
+\begin{frontmatter}
+\title{Routing Between Heterogeneous Predictors: Selective History Acquisition for Multi-Task Recommendation}
+\author{Kshitij Agrawal}
+\author{Prateek Sharma}
+\begin{abstract}
+An existing heavy recommendation model can serve as the fallback in a cascade. A smaller model runs first, and a learned router decides when to acquire interaction history and invoke the same heavy checkpoint used by the always-on baseline. On 300,000 later requests from the full KuaiSAR release, cascades fitted and selected on May data lower macro binary cross-entropy (BCE) and batch p50 and p95 for all three heavy predictors on each of ten June dates. With a dense multi-gate mixture of experts (MMoE) fallback, macro BCE falls from .46210 to .45872 (paired difference $-.00339$, 95\% interval $-.00426$ to $-.00255$), compared with .46278 for rate-matched random routing. Single-request p50 falls from 1.98 to 0.78\,ms, while single-request p95 rises from 2.83 to 3.31\,ms. The learned cascades pass both like guardrails in all three seeds. On the original KuaiSAR-small comparison, the dense cascade cuts estimated model arithmetic by 59.7\%, and using a sparse MMoE fallback reduces it a further 8.2\% with a higher measured batch p50.
+\end{abstract}
+\begin{keyword}
+multi-task recommendation \sep heterogeneous predictors \sep sparse mixture of experts \sep feature acquisition \sep conditional inference
+\end{keyword}
+\end{frontmatter}
+\section{Introduction}
+A short-video recommender can predict click, like, and long view for the same user--video pair. Rich interaction history helps some predictions, while cheaper ID and aggregate-behavior inputs can suffice for others. A serving system must decide where richer inputs and computation are worth their cost.
+
+Sparse multi-gate mixture-of-experts (MMoE) typically routes after a shared encoder and chooses internal expert blocks for each task \cite{mmoe,smes}. We examine a different serving design. Independently train a light predictor and a richer history-aware predictor, then route between them at the request level. The light path can finish a request using cheap features alone. The rich path pays for history only when selected. This changes which inputs must be acquired as well as which network executes. A cascade can use the cheap prediction in its decision. A direct router chooses before either predictor executes.
+
+An existing heavy predictor can serve as the fallback in a cascade by adding a smaller predictor and a learned router in front of it. We test when this change improves prediction quality and typical latency relative to running the same heavy checkpoint on every request. We measure the tail-latency cost of taking both paths on upgraded requests. The cascade uses \comp{} as the light predictor and a separate fitted controller for each heavy predictor: \rich{}, dense native MMoE, or sparse native MMoE. These fallbacks test whether the trade-off recurs across model designs. We lead with the full-release June benchmark of policies fitted in May, then examine the original chronological KuaiSAR-small comparisons. Supporting KuaiRand-Pure experiments compare complete serving systems with different feature inputs.
+
+\head{Contributions} On the full-release June benchmark, we compare May-fitted cascades with their always-on and matched-rate random baselines across three heavy predictors (Section~\ref{sec:june_benchmark}). The original KuaiSAR-small comparisons quantify prediction quality, history use, and single-request and batch latency (Sections~\ref{sec:kuaisar_transfer} and~\ref{sec:native_cascade}). We also measure arithmetic and wall-clock latency when deferring history acquisition and selecting sparse experts (Section~\ref{sec:sparse_cascade}). Supporting results cover calibration, ranking, repeatability, and distribution shift.
+
+\section{Related Work}
+\head{Sparse computation and multi-task experts} Sparsely gated MoE and Switch Transformers use input-dependent gates to select expert blocks \cite{shazeer,switch}. In recommendation, MMoE learns task-specific mixtures over shared experts, while PLE separates shared and task-specific experts across successive layers \cite{mmoe,ple}. SMES uses shared and task-private selections with deduplicated execution \cite{smes}. The dense and sparse variants studied here share an encoder. A request-level policy can decide whether to acquire the history used by that encoder.
+
+\head{Cascades and early exits} The Viola--Jones detector reserves later stages for regions that survive early screening, and cascade ranking progressively prunes and reranks candidates \cite{viola,wang}. BranchyNet exits from intermediate layers of a shared network \cite{branchynet}. Our cascade uses a small model's predictions to decide whether to obtain additional inputs and invoke an independently trained model.
+
+\head{Model routing and deferral} Stacking combines base predictions, and learning to defer optimizes when to hand predictions to another decision maker \cite{wolpert,madras,mozannar}. FrugalGPT, RouteLLM, and Hybrid LLM study quality and cost when selecting among language models \cite{frugalgpt,routellm,hybridllm}. We study the corresponding choice under multiple recommendation objectives, with a history budget and per-task quality guardrails.
+
+\head{History modeling and feature acquisition} DIN conditions a user's history representation on the candidate item. SIM retrieves a candidate-relevant subsequence before finer-grained modeling \cite{din,sim}. Budgeted prediction and active feature acquisition study which features to acquire or which predictor to invoke at test time \cite{nan,shim}. Our policy decides whether to obtain the history sequence and measures the effect on prediction quality and CPU latency.
+
+\head{Evaluation distribution} KuaiRand \cite{kuairand} includes standard-policy and randomized-exposure logs with different exposure and label prevalence. KuaiSAR-small \cite{kuaisar} contains recommendation and search logs. We use recommendation records from the small release for the original comparisons and the full release for the later June benchmark.
+
+\section{Problem Formulation}
+\label{sec:formulation}
+Let $x=(u,v,\tau)$ be a user--video interaction and $t\in\mathcal{T}=\{c,l,w\}$ index click, like, and long view. Expert $e$ produces a logit $z_{e,t}(x)$. We fit task-specific affine calibrators on separate development requests:
+\begin{equation}
+  p_{e,t}(x)=\sigma\!\left(a_{e,t}z_{e,t}(x)+b_{e,t}\right).
+\end{equation}
+For label $y_t\in\{0,1\}$, let $\ell_{e,t}(x)$ be the Bernoulli negative log likelihood and let the observed benefit of choosing rich expert $r$ over cheap expert $q$ be
+\begin{equation}
+ \Delta_t(x)=\ell_{q,t}(x)-\ell_{r,t}(x),\quad
+ \widehat{\boldsymbol{\Delta}}(x)=g_\theta(\phi(x))\in\mathbb R^3.
+ \label{eq:gain}
+\end{equation}
+Positive gain favors $r$. The router sees only cheap features $\phi(x)$ at serving time, not labels or rich-expert outputs. Its ideal prediction is the \emph{conditional expected} loss difference, not the unobservable realized win for a single request. In the principal Compact--E3 experiments, separate per-task gains are standardized before regression and transformed back into BCE units for decisions.
+
+A whole-request policy uses one expert's output for all three tasks. A task-wise assignment may select a different prediction source for each task; its cost depends on the union of executed expert components and associated feature-gather and dispatch work. Our principal score is macro BCE,
+\begin{equation}
+  \mathcal L(\pi)=\frac{1}{3|\mathcal D|}\sum_{x\in\mathcal D}\sum_{t\in\mathcal T}
+  \ell\big(p_{\pi(x,t),t}(x),y_t\big).
+\end{equation}
+The target trade-off is low $\mathcal L(\pi)$ and measured batch latency, subject to task guardrails. Relative to the calibrated always-on reference for each comparison, the like BCE tolerance is an increase of 0.001 and the like average precision (AP) tolerance is a decrease of 0.005. We report both mean task metrics and the number of seeds passing both constraints.
+
+\head{Label-aware oracle} For diagnostics, an oracle may select the better expert(s) using the true outcome after the fact. Its gain is an unattainable hindsight upper bound on the benefit obtainable with the action set and call budget; it is not a fair deployable baseline. Percentages of oracle gain are not comparable unless the expert pool, permitted actions, calibration, and cost budget also match.
+
+\section{Models and Decision Policies}
+\subsection{Heterogeneous predictors}
+All expert-training experiments follow the documented early-log protocol. Product E1 uses two 16-dimensional ID embeddings and their elementwise product, followed by a shared $48\!\rightarrow\!64\!\rightarrow\!32\!\rightarrow\!3$ MLP. The \comp{} predictor adds eight causal aggregate inputs---prior count plus smoothed click, like, and long-view rates for each user and video---using a $56\!\rightarrow\!64\!\rightarrow\!32\!\rightarrow\!3$ MLP. It does not read an event sequence. E2 uses pooled event-level history. \rich{} also consumes the eight behavioral aggregates and an embedding product, but adds its own ID embeddings, absolute embedding differences, and candidate-conditioned, task-specific attention over up to 40 prior events. Causal feature cutoffs enforce a 30-minute outcome-availability embargo and a frozen serving store. Rich models and the compact expert are independently fitted, not jointly optimized as one MoE.
+
+\subsection{Native MMoE predictors}
+\label{sec:native_models}
+The native MMoE uses the same feature store as E3, including user and item IDs, eight behavioral aggregates, and up to 40 prior events. Each event supplies its item ID, observed feedback, watch signal, age, and outcome-availability flag under the same 30-minute embargo. The MMoE learns its own embeddings and encoder from scratch. Four-head candidate-conditioned attention summarizes the events, and a residual fusion with the cheap encoding yields one shared 64-dimensional representation. The experts and task gates both receive this representation. Each of eight homogeneous $64\!\rightarrow\!64\!\rightarrow\!32$ blocks produces a vector that the task gates mix before the click, like, and long-view heads.
+
+The dense arm uses all eight blocks for every task. The sparse arms select three shared blocks by pooling per-task gate probabilities and add one private block per task. Shared selections execute once per request.
+
+\subsection{Controllers}
+The calibrated \comp{} cascade computes the compact three-task predictions first. The original Linear 13, Tiny 5, and Tiny 13 controllers are evaluated in Appendix~\ref{sec:kuairand_appendix}. Linear 13 receives three calibrated logits, two seen-ID flags, and eight aggregate statistics ($13\!\rightarrow\!3$, 42 parameters). A Tiny 5 MLP uses the logits and flags ($5\!\rightarrow\!16\!\rightarrow\!3$, 147 parameters). Tiny 13 adds the aggregates ($13\!\rightarrow\!16\!\rightarrow\!3$, 275 parameters). A wider shared control uses $13\!\rightarrow\!42\!\rightarrow\!3$ (717 parameters), closely matching three independent $13\!\rightarrow\!16\!\rightarrow\!1$ networks (723 parameters).
+
+The direct Embedding 59 controller chooses an expert before either prediction MLP executes. Its 59 inputs comprise eleven inexpensive context values, frozen compact user and video embeddings (16 each), and their elementwise product (16). A $59\!\rightarrow\!16\!\rightarrow\!3$ head predicts per-task gain; the selected expert is executed once. This direct decision requires embedding lookups, which are included in its measured serving cost. Cascade and direct are different points in the same design space: the former observes cheap-expert predictions, whereas the latter may skip that predictor on upgraded requests.
+
+\subsection{Whole-request versus task-aware actions}
+Appendix~\ref{sec:kuairand_appendix} reports the task-aware ablations on KuaiRand-Pure.
+
+For whole-request replacement, a selected request uses all three calibrated E3 predictions. Macro ranking selects by the mean of predicted per-task gains; max ranking uses the largest positive predicted task gain. For task-wise replacement, a request is selected by max ranking, E3 executes once, and its calibrated output replaces compact only for tasks with positive predicted gain. Selective \emph{execution} attempts to compute only marked E3 attention heads; the same output mask can instead be applied after full batched E3 execution. These definitions separate request selection, output selection, and executed computation.
+
+\section{Experimental Protocol}
+\subsection{Data and isolation}
+KuaiRand-Pure early standard-policy interactions from April 8--21 are used to train the experts (420,000 fitting examples and a 30,000-row chronological validation protocol per seed). Later April 22--May 8 standard-policy logs supply 177,270 controller-training, 59,090 controller-validation, and 59,090 held-out standard interactions. A deterministic sample of 60,000 randomized-exposure interactions is evaluated separately. Seeds 42--44 retrain models over shared cohort definitions. Controller training uses predictions from separate, later interactions. Both KuaiRand-Pure evaluation cohorts were reused across the exploratory comparisons in Appendix~\ref{sec:kuairand_appendix}.
+
+We sample 60,000 recommendation requests from May 30--31, 2023 in KuaiSAR-small for a chronological holdout. We build a frozen history store from May 22--23 and fit the predictors on 120,000 requests from May 24--26. May 27 supplies disjoint model-validation and calibration sets, May 28 supplies controller training, and May 29 supplies controller validation and cutoff selection. The model and controller development windows use a 30-minute boundary embargo. Click and like use the published labels. Long view means at least 18 seconds of playback, which keeps requests with missing video duration eligible. We refit on this timeline in each of seeds 42--44 and use the same test requests in all seeds.
+
+The later full-release benchmark fits the same model families directly in the full release's ID space. Predictors train on 120,000 requests from May 24--28. May 29 supplies predictor validation and calibration, May 30 supplies router fitting, and May 31 supplies threshold selection and a separate internal replay. All fitting and policy selection ends in May. June 1--10 is reserved for benchmarking, with 30,000 sampled requests per day. June 10 is partial through 09:29:59 Beijing time and receives the same sample weight as other days in the pooled results. Pooled latency is timed separately on pooled inputs.
+
+\subsection{Calibration and measurement}
+For KuaiRand-Pure, matched post-hoc affine per-task logit calibration uses the same 177,270 controller-training requests for both \comp{} and \rich{}, with frozen expert checkpoints. These requests subsequently train the gain heads. KuaiSAR-small uses chronologically disjoint calibration and gain-head fitting sets. The router learns differences of \emph{calibrated} per-example BCE. Appendix~\ref{sec:kuairand_appendix} reports the early uncalibrated comparisons separately from the calibrated quality--latency frontier. CPU latency includes local feature preparation, routing, expert execution, and writeback. We report p50 and p95 for batch sizes 1 and 1,024, computed from the same timed trials at each size. Policies and baselines within each session use the same workloads and sampling seeds. These timings exclude network, queueing, remote feature stores, GPU costs and cloud billing.
+
+\subsection{Comparisons and inference restrictions}
+Appendix~\ref{sec:kuairand_appendix} reports the KuaiRand-Pure exact-budget diagnostics and task-wise actions.
+
+Matched-call routing budgets use 5, 10, 20 or 40\% E3 calls, with learned versus random request selection and a label-aware oracle reported separately. For an exact-budget diagnostic, all evaluation requests are ranked together and the top fraction is selected \emph{without labels}; a production request cannot be guaranteed that cohort-wide percentile. Full-score and task-wise actions are evaluated on the \emph{same selected request mask} where noted. Thresholds for live routing are selected on chronological controller validation; offline held-out cohort-wide ranking is a diagnostic and is not equivalent to an independently served threshold policy. We report seed means for BCE, the median across seeds of each per-seed latency percentile, paired user-cluster uncertainty when supplied, and task-level guardrail pass counts.
+
+\subsection{Dense and sparse MMoE controls}
+The compact-input controls support the KuaiRand-Pure comparisons in Appendix~\ref{sec:kuairand_appendix}.
+
+The compact-input study trains dense MMoE, independent per-task top-$k$, and a SMES-inspired shared-plus-private gate using the same compact inputs, backbone, and pool of eight expert blocks. The sparse variants sweep $k\in\{2,3,4\}$, with and without a load penalty. The shared gate selects $k-1$ blocks for all tasks and adds one private selection per task. Each selected block executes once per request. The shared score pools raw logits, and the optional balancing loss counts unique executions. SMES pools task probabilities, balances task-level selections, and uses optimized grouped execution \cite{smes}. Its public evaluation uses AUC/GAUC on KuaiRand-1K. Our local CPU comparison measures BCE for complete serving designs, including their different feature inputs.
+
+The KuaiRand-Pure routers use cutoffs set on controller validation, with six target E3 call rates per router. We present a common 40\% validation-target operating point and separately test policies selected on validation under batch-p50 caps of 70\% and 100\% of always-E3. In each timing session a policy and its reference serve the same sampled requests. Two full sessions use 400 single-request and 84 batch trials per policy, cohort, and seed. A third session repeats 84 batch trials with the verified checkpoints and omits the preceding single-request trials.
+
+\section{Results}
+\subsection{Temporal benchmarks on the full KuaiSAR release}
+\label{sec:june_benchmark}
+We lead with the benchmark of the May-refitted policies on 300,000 recommendations from June 1--10 (Table~\ref{tab:june_benchmark}). We compare each cascade with its same-checkpoint always-on baseline and a random policy that samples exactly as many upgrades as the learned policy in each day and seed. Random scores average five draws without replacement. We use 10,000 paired whole-user bootstrap draws across days, conditional on the fitted seeds and random draws. June 3--10 provides a sensitivity check excluding the dates used in the earlier frozen replay.
+
+\begin{table*}[t]
+\centering\small
+\caption{Full-release KuaiSAR benchmark on June 1--10. Arrows show always-on to cascade for the same heavy checkpoint. History read rates and macro BCE average seeds 42--44. CPU latencies in ms are medians of seed-level percentiles. Heavy and cascade policies are interleaved on the same timing inputs. Always-\comp{} uses a separate replay of those inputs.}
+\label{tab:june_benchmark}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& & & \multicolumn{2}{c}{Single request} & \multicolumn{2}{c}{Batch 1,024} \\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Policy or fallback & History read & Macro BCE & p50 & p95 & p50 & p95 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Full-release May refit, June 1--10 (300,000 requests)}} \\
+Always-\comp{} & 0.00\% & .46325 & 0.22 & 0.29 & 1.73 & 2.97 \\
+\rich{} & 37.71\% & $.46334\to.46107$ & $1.23\to0.77$ & $1.76\to2.36$ & $10.74\to10.31$ & $12.84\to12.53$ \\
+Dense MMoE & 40.56\% & $.46210\to.45872$ & $1.98\to0.78$ & $2.83\to3.31$ & $20.14\to14.41$ & $22.83\to16.92$ \\
+Sparse MMoE & 40.83\% & $.46186\to.45843$ & $2.59\to0.78$ & $3.57\to4.00$ & $24.25\to16.93$ & $27.19\to20.38$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+All three cascades lower pooled macro BCE, single-request p50, and batch p50 and p95, while increasing single-request p95 (Table~\ref{tab:june_benchmark}). Macro BCE and both batch percentiles are lower on all ten days for all three fallbacks. Single-request p50 is lower on all ten days for E3 and sparse MMoE, and on six days for dense MMoE. The batch p50 reduction is 4.0\% for \rich{}, 28.4\% for dense MMoE, and 30.2\% for sparse MMoE. Appendix~\ref{sec:cross_release} reports the earlier cross-release replay on June 1--2.
+
+\begin{table*}[t]
+\centering\small
+\caption{Full-release refit on June 1--10. The BCE differences are learned cascade minus comparator, with pointwise paired 95\% intervals in brackets. Like differences and guardrails compare each policy with its corresponding always-on predictor. Seed passes are descriptive and use the like BCE and AP tolerances in Section~\ref{sec:formulation}.}
+\label{tab:june_quality}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Policy or fallback & Always-on BCE & Matched random BCE & Learned BCE \\
+\midrule
+Always-\comp{} & .46325 & & \\
+\rich{} & .46334 & .46326 & .46107 \\
+Dense MMoE & .46210 & .46278 & .45872 \\
+Sparse MMoE & .46186 & .46267 & .45843 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & vs.\ always-on & vs.\ matched random & vs.\ always-\comp{} & Like $\Delta$ BCE / AP \\
+\midrule
+\rich{} & $-.00227$ [$-.00299$, $-.00160$] & $-.00219$ [$-.00275$, $-.00167$] & $-.00218$ [$-.00303$, $-.00140$] & $-.00128$ / $+.01340$ \\
+Dense MMoE & $-.00339$ [$-.00426$, $-.00255$] & $-.00406$ [$-.00465$, $-.00351$] & $-.00453$ [$-.00544$, $-.00372$] & $-.00111$ / $+.00966$ \\
+Sparse MMoE & $-.00343$ [$-.00432$, $-.00259$] & $-.00424$ [$-.00485$, $-.00367$] & $-.00482$ [$-.00576$, $-.00399$] & $-.00094$ / $+.00881$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+On June 1--10, the learned cascades improve macro BCE relative to always-on, matched random, and always-\comp{}. All nine paired intervals lie below zero (Table~\ref{tab:june_quality}, 11,453 users). Always-\comp{} (.46325) is close to always-\rich{} (.46334) and matched random \rich{} routing (.46326). The learned \rich{} cascade improves on always-\comp{} (.46107 versus .46325), while the MMoE cascades deliver larger batch latency savings against their always-on baselines. The learned cascades pass both like guardrails in all three seeds. Matched random routing passes in three of three seeds for \rich{} and zero of three for each MMoE. Random \rich{} routing improves like BCE and AP more than learned routing, while the learned policy achieves lower macro BCE. On June 3--10 (240,000 requests and 10,513 users), all nine BCE intervals remain below zero and the learned cascades again pass both like guardrails in all three seeds.
+
+\subsection{E3 routing on KuaiSAR-small}
+\label{sec:kuaisar_transfer}
+We refit the compact and history-attention predictors, the wider cascade and Direct-59 heads, and balanced SMES top-4 with the published gate and penalty. For each router, we set score cutoffs on May 29 at target heavy-call rates of 40\% and 55\% and hold the cutoffs fixed on the test window. We time all seven policies on the same requests within each seed, with 400 single-request trials and 84 trials at batch size 1,024.
+
+\begin{table*}[t]
+\centering\small
+\caption{KuaiSAR-small chronological test on 60,000 recommendation requests. BCE and realized heavy-call rates are means over seeds 42--44. Latencies in ms are medians of seed-level percentiles. Batch latency covers all 1,024 requests. Like passes require both guardrails relative to always-heavy. Percentages in policy names are validation targets.}
+\label{tab:kuaisar_transfer}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrrrcrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{BCE $\downarrow$} & & \multicolumn{2}{c}{Single request} & \multicolumn{2}{c}{Batch 1,024} \\
+\cmidrule(lr){3-6}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+Policy & Heavy calls & Macro & Click & Like & Long view & Like passes & p50 & p95 & p50 & p95 \\
+\midrule
+Always-heavy & 100.0\% & .46186 & .66848 & .12246 & .59464 & 3/3 & 1.02 & 1.33 & 8.81 & 10.38 \\
+Always-compact & 0.0\% & .46486 & .67007 & .12717 & .59733 & 0/3 & .34 & .45 & 2.62 & 3.18 \\
+Balanced SMES top-4 & --- & .46806 & .67676 & .12789 & .59953 & 0/3 & 1.59 & 2.05 & 7.71 & 9.40 \\
+Wider cascade, 40\% & 36.9\% & \textbf{.46101} & .66733 & .12223 & .59348 & 3/3 & .58 & 1.83 & 7.66 & 9.56 \\
+Wider cascade, 55\% & 48.9\% & .46126 & .66734 & .12256 & .59389 & 2/3 & .70 & 1.85 & 8.97 & 10.43 \\
+Direct-59, 40\% & 37.6\% & .46152 & .66811 & .12180 & .59466 & 3/3 & .66 & 1.57 & 8.15 & 9.95 \\
+Direct-59, 55\% & 43.6\% & .46136 & .66790 & .12178 & .59441 & 3/3 & .96 & 1.57 & 8.45 & 10.47 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+At the 40\% validation target, both routers improve mean macro BCE over always-heavy and pass the like guardrails in all three seeds (Table~\ref{tab:kuaisar_transfer}). The wider cascade has the lowest macro BCE, .46101 versus .46186 for always-heavy, and improves each task's BCE. Both 40\%-target routers score lower on all three tasks than balanced SMES top-4. SMES retains a lower batch p95 than either router at this target.
+
+\head{Paired BCE uncertainty} We resample the 7,264 test users with replacement and keep every selected user's requests together. Each draw uses the same users for both policies and all three seeds. We report pointwise 95\% percentile intervals for the mean paired difference, using 10,000 draws for BCE. The wider cascade minus always-heavy difference is $-.00085$ [$-.00154$, $-.00015$]. Direct-59 minus always-heavy is $-.00034$ [$-.00108$, $+.00039$]. The cascade minus balanced SMES top-4 difference is $-.00705$ [$-.00805$, $-.00606$]. The wider cascade's 55\% minus 40\% difference is $+.00025$ [$-.00013$, $+.00059$]. Its 40\%-target like BCE difference versus always-heavy is $-.00024$ [$-.00186$, $+.00122$]. The upper bound exceeds the $+.001$ BCE tolerance despite three observed like guardrail passes.
+
+The wider cascade reduces estimated arithmetic by 38.7\% and measured batch p50 by 13.1\% versus always-E3 (Tables~\ref{tab:kuaisar_transfer} and~\ref{tab:e3_flops}). It reduces single-request p50 from 1.02 to 0.58\,ms and batch p50 from 8.81 to 7.66\,ms versus always-heavy. Its single-request p95 increases by 0.50\,ms, to 1.83\,ms. Direct-59 at the same validation target raises single-request p95 to 1.57\,ms and reduces batch p50 to 8.15\,ms. Both routers have higher single-request p95 and lower batch p50 than always-heavy in each seed. Increasing the wider cascade's validation target to 55\% raises realized heavy calls from 36.9\% to 48.9\%, increases macro BCE to .46126, and increases all four latency measures. These results support quality and batch gains on KuaiSAR-small and show the single-request tail cost of the tested conditional paths.
+
+\begin{table*}[t]
+\centering\small
+\caption{Estimated model arithmetic on the KuaiSAR-small test for always-\rich{} and both \rich{} policies with a 40\% validation target. Component costs are in kFLOPs per test request, averaged across seeds 42--44 and weighted by how often each component runs. Reduction is relative to always-\rich{}.}
+\label{tab:e3_flops}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Policy & \rich{} calls & \comp{} & Router & \rich{} & Total & Reduction \\
+\midrule
+Always-\rich{} & 100.00\% & 0.00 & 0.00 & 52.51 & 52.51 & 0.0\% \\
+Wider cascade & 36.88\% & 11.46 & 1.34 & 19.37 & 32.17 & 38.7\% \\
+Direct-59 & 37.61\% & 7.15 & 1.98 & 19.75 & 28.88 & 45.0\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\head{Model arithmetic by component} Table~\ref{tab:e3_flops} counts two FLOPs per multiply-add in model dot products, including \rich{} attention over 40 padded events. The estimates exclude feature lookup, calibration, elementwise operations, and dispatch. The wider cascade runs \comp{} and its router on every request. Direct-59 runs its router on every request and calls \comp{} only on the requests it keeps on the light path. This reduces estimated arithmetic by a further 10.2\% relative to the cascade.
+
+\head{Pooled and within-user ranking} Pooled AUC compares positive and negative requests across the evaluation cohort. GAUC averages each user's AUC with weights proportional to that user's request count \cite{smes}. We exclude single-class users for each task. GAUC covers 4,460 users for click, 840 for like, and 4,338 for long-view. Balanced SMES top-4 has lower observed AUC and GAUC than always-heavy on all three tasks (Table~\ref{tab:kuaisar_ranking}). We use the same paired user-cluster procedure with 2,000 draws for pointwise ranking intervals, recomputing AUC and GAUC in each fitted seed on every draw.
+
+\begin{table*}[t]
+\centering\small
+\caption{Pooled AUC and request-weighted user GAUC on the KuaiSAR-small chronological test, averaged across seeds 42--44. Higher values indicate better ranking. Percentages in policy names are validation targets.}
+\label{tab:kuaisar_ranking}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Click} & \multicolumn{2}{c}{Like} & \multicolumn{2}{c}{Long view} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Policy & AUC & GAUC & AUC & GAUC & AUC & GAUC \\
+\midrule
+Always-heavy & .62075 & .50750 & .69156 & .50583 & .61462 & .51476 \\
+Always-compact & .61991 & .50706 & .66978 & .50094 & .60769 & .51155 \\
+Balanced SMES top-4 & .60042 & .50433 & .68340 & .49903 & .60537 & .50966 \\
+Wider cascade, 40\% & .62456 & .50920 & .70011 & \textbf{.51454} & .61901 & .51269 \\
+Wider cascade, 55\% & .62404 & .50818 & .69369 & .51150 & .61768 & .51298 \\
+Direct-59, 40\% & .62423 & .50804 & .70383 & .50521 & .61610 & .51200 \\
+Direct-59, 55\% & .62421 & .50850 & .70395 & .50299 & .61640 & .51177 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+At the 40\% validation target, the cascade's like GAUC is .51454 versus .50521 for Direct-59, a paired difference of $+.00933$ [$+.00143$, $+.01838$]. The cascade-minus-direct pooled like AUC difference is $-.00372$ [$-.01123$, $+.00362$], with the higher point estimate for Direct-59. Against always-heavy, the like GAUC intervals include zero for both the cascade ($+.00871$ [$-.00330$, $+.02081$]) and Direct-59 ($-.00062$ [$-.01324$, $+.01277$]). The clearest like-ranking evidence is therefore the within-user difference between the two routers on the eligible subset.
+
+Both routers improve pooled click AUC over always-heavy, with pointwise intervals above zero. The cascade also improves pooled long-view AUC over always-heavy ($+.00439$ [$+.00169$, $+.00687$]), while Direct-59 has lower long-view GAUC ($-.00276$ [$-.00528$, $-.00019$]). The companion scorecard reports all per-task intervals. These metrics describe logged recommendation requests, with no evaluation of ranked candidate lists or online outcomes.
+
+\subsection{Cascade with a native MMoE fallback}
+\label{sec:native_cascade}
+We replace \rich{} with the dense always-history MMoE. For each seed, we train \comp{} and the native MMoE from fresh initializations and fit per-task logit calibration on the separate calibration window. We train a new width-42 gain router on the per-task BCE difference between the calibrated predictors. It sees only the three calibrated \comp{} logits, two seen-ID flags, and eight summary statistics. We select its checkpoint by validation macro BCE gain at the 40\% history target and lock the cutoff before testing. When the router upgrades a request, the cascade fetches history and uses the native MMoE's predictions for all three tasks. The cascade and always-on baseline use the same native checkpoint and calibration within each seed.
+
+\begin{table*}[t]
+\centering\small
+\caption{Comparison of learned, random, and always-on execution with a dense native MMoE on the same 60,000 KuaiSAR-small test requests. Quality and realized test history rates average seeds 42--44. Latencies in ms are medians of seed-level percentiles. Policies are interleaved on the same inputs in each seed's CPU timing session (400 single-request and 84 batch trials).}
+\label{tab:native_cascade}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & & & & & & \multicolumn{2}{c}{Single request} & \multicolumn{2}{c}{Batch 1,024} \\
+\cmidrule(lr){7-8}\cmidrule(l){9-10}
+Policy & History & Macro BCE & Like BCE & Like AP & Like GAUC & p50 & p95 & p50 & p95 \\
+\midrule
+Always-on native MMoE & 100.00\% & .46184 & .12390 & .12938 & .51077 & 2.53 & 3.28 & 23.19 & 26.75 \\
+\comp{} to native MMoE & 36.74\% & .46029 & .12340 & .13674 & .51599 & .81 & 3.72 & 15.86 & 18.74 \\
+Random to native MMoE & 40.24\% & .46372 & .12586 & .11215 & .49513 & .70 & 3.61 & 15.99 & 18.91 \\
+Always \comp{} & 0.00\% & .46486 & .12717 & .12047 & .50109 & .49 & .69 & 3.59 & 4.29 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+In Table~\ref{tab:native_cascade}, the cascade reads history on 36.74\% of test requests and lowers macro BCE by .00155 relative to always-on native MMoE (0.34\% relative). The paired 95\% interval for cascade minus always-on is [$-.00270$, $-.00046$]. Like GAUC rises by .00522, with an interval spanning zero [$-.00686$, $+.01754$]. The intervals resample whole users in 10,000 paired draws, conditional on the three fitted seeds. Macro BCE uses 7,264 users. Like GAUC uses 840 eligible users and 13,400 requests. The cascade passes both like guardrails in all three seeds against always-on native MMoE.
+
+The earlier 40\%-target \comp{}--\rich{} cascade reads history at a similar rate (36.88\%) and lowers macro BCE by .00085 against its own always-on baseline (Section~\ref{sec:kuaisar_transfer}). Both cascades lower single-request p50 and batch p50/p95 and raise single-request p95 versus their own always-on predictor. Upgraded requests run both the light and heavy predictors. Absolute CPU timings come from separate experiments. These results show that the acquisition policy can be refitted for a second heavy architecture on the same workload.
+
+\subsection{Combining history deferral with sparse expert execution}
+\label{sec:sparse_cascade}
+The factorial comparison crosses always-on and cascaded history acquisition with dense and sparse native MMoE fallbacks. We replay the dense MMoE and Compact checkpoints from the preceding comparison and the dense router, train the sparse predictor under the same schedule, and fit a separate gain controller for the sparse fallback. Each dense or sparse cascade shares its heavy checkpoint and calibration with its own always-on baseline. The two controllers target 40\% history on validation and use fixed cutoffs on the same test requests. The sparse arm selects three shared blocks and one additional block per task, executing any repeated selection once.
+
+We count unique expert blocks actually executed and estimate the active model FLOPs per test request from the executed paths. The estimate counts a multiply-add as two operations and includes affine dot products, attention over 40 padded event slots, and expert output mixing. It excludes feature lookup, memory operations, dispatch, activations and normalization. The four policies are timed together on the same workloads, with 400 single-request and 84 batch-size-1,024 trials per seed. FLOPs describe arithmetic and CPU latency measures the full local inference path.
+
+\begin{table*}[t]
+\centering\small
+\caption{History acquisition and expert sparsity on the reused KuaiSAR-small test. Both cascades use a 40\% validation history target. History rates, executed expert blocks, estimated kFLOPs per test request, and macro BCE average seeds 42--44. CPU latencies in ms are medians of the seed-level percentiles from the same timing session per seed. Component costs are weighted by how often they run. Experts include output mixing.}
+\label{tab:sparse_cascade}
+\setlength{\tabcolsep}{5.3pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & & & & \multicolumn{2}{c}{Single request} & \multicolumn{2}{c}{Batch 1,024} \\
+\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Policy & History & Blocks & kFLOPs & Macro BCE & p50 & p95 & p50 & p95 \\
+\midrule
+Always-on dense MMoE & 100.00\% & 8.00 & 358.30 & .46184 & 2.04 & 2.51 & 19.08 & 22.51 \\
+Always-on sparse MMoE & 100.00\% & 5.50 & 327.11 & .46191 & 2.65 & 3.22 & 22.42 & 27.24 \\
+\comp{} to dense MMoE & 36.74\% & 2.94 & 144.45 & .46029 & .65 & 3.05 & 12.99 & 16.58 \\
+\comp{} to sparse MMoE & 36.78\% & 1.98 & 132.58 & .46052 & .64 & 3.63 & 15.38 & 19.61 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Policy & \comp{} & Router & Cheap encoder & History encoder & Experts & Gates and heads & Total \\
+\midrule
+Always-on dense MMoE & 0.00 & 0.00 & 17.41 & 233.47 & 99.84 & 7.58 & 358.30 \\
+Always-on sparse MMoE & 0.00 & 0.00 & 17.41 & 233.47 & 68.65 & 7.58 & 327.11 \\
+\comp{} to dense MMoE & 11.46 & 1.34 & 6.40 & 85.79 & 36.69 & 2.79 & 144.45 \\
+\comp{} to sparse MMoE & 11.46 & 1.34 & 6.40 & 85.86 & 24.73 & 2.79 & 132.58 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The always-on dense MMoE spends 233.47 of its 358.30 kFLOPs on history encoding and 99.84 kFLOPs (27.9\%) on expert blocks and mixing (Table~\ref{tab:sparse_cascade}). Sparse expert selection leaves the encoders, gates, and heads at the same cost per MMoE call. The configured gate must execute at least four of the eight blocks, so the arithmetic reduction is bounded by 13.9\% for always-on and 12.7\% for the cascade at the dense cascade's history rate. The observed cascade reduction is 8.2\% at nearly equal history rates. Its macro BCE is higher by .00022 (paired 95\% interval [$+.00005$, $+.00041$]), and batch p50 is 18.4\% higher. The same direction of batch slowdown appears for always-on sparse versus always-on dense despite fewer expert blocks.
+
+Compared with always-on sparse MMoE, the sparse cascade lowers macro BCE by .00139 (paired interval [$-.00251$, $-.00032$]) and batch p50 from 22.42 to 15.38\,ms. Its single-request p95 rises from 3.22 to 3.63\,ms. Both cascades pass the like guards in all three seeds against their respective always-on predictors. Intervals use 10,000 paired whole-user draws and condition on the fitted seeds and test cohort.
+
+\subsection{Where the routed predictions improve BCE}
+We replay both calibrated predictors on the retained and upgraded requests for each 40\%-target cascade. Across the E3, dense MMoE, and sparse MMoE fallbacks, \comp{} has .00135--.00244 lower macro BCE on retained requests and the heavy predictor has .01048--.01246 lower macro BCE on upgraded requests. Each router defines its own split. These are descriptive means over the three seeds on the reused test window.
+
+\subsection{On-demand MMoE with matched history inputs}
+\label{sec:native_mmoe}
+This comparison evaluates the native MMoE designs in Section~\ref{sec:native_models} at the same 40\% validation target used for the routed predictors. An on-demand arm learns a cheap request-level gate jointly with its encoder, experts, and task heads. Its training forward pass uses a hard fetch decision. Requests that skip history enter the expert gates with the cheap representation alone, as they do at inference. A sigmoid surrogate supplies a training gradient and a squared penalty targets the 40\% fetch rate. The deployment cutoff is fitted separately on router validation, with outcome-independent tie-breaking, and held fixed on test. Checkpoint selection and calibration use the original chronological development splits.
+
+\head{Capacity and fitting} The always-history native models have 1.733M parameters each and the on-demand arm has 1.735M. The reference light and heavy predictors have 1.669M and 1.672M, plus 717 cascade or 1,011 direct-router parameters. These totals include ID embeddings. Native arms use a fixed AdamW schedule with up to eight epochs and select checkpoints on model validation. They share that recipe. The routed predictors retain the training recipe of the E3 comparison. The designs differ in active FLOPs and use architecture-specific fitting recipes.
+
+\begin{table*}[t]
+\centering\small
+\caption{On-demand and always-history MMoE on the reused KuaiSAR-small test cohort. The native MMoEs and E3 have access to the same raw inputs. Read rates are realized test fractions. BCE and AP are seed means. CPU latencies in ms are medians of the three seed-level percentiles. All policies were timed in the same session per seed. Batch size is 1,024.}
+\label{tab:native_mmoe}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lrrrrcrrrr@{}}
+\toprule
+ & & & & & & \multicolumn{2}{c}{Single request} & \multicolumn{2}{c}{Batch 1,024} \\
+\cmidrule(lr){7-8}\cmidrule(l){9-10}
+Policy & History reads & Macro BCE & Like BCE & Like AP & Like passes & p50 & p95 & p50 & p95 \\
+\midrule
+Always-E3 & 100\% & .46186 & .12246 & .13999 & 3/3 & 1.15 & 1.62 & 10.00 & 11.68 \\
+Native dense, always history & 100\% & .46184 & .12390 & .12938 & 0/3 & 2.04 & 2.81 & 19.55 & 23.24 \\
+Native sparse, always history & 100\% & .46191 & .12365 & .12862 & 1/3 & 2.67 & 3.52 & 22.95 & 26.68 \\
+Native sparse, on demand & 38.8\% & .46351 & .12534 & .11853 & 0/3 & 2.14 & 3.40 & 17.09 & 19.62 \\
+Wider cascade & 36.9\% & \textbf{.46101} & .12223 & .14421 & 3/3 & .73 & 2.22 & 9.18 & 10.77 \\
+Direct-59 & 37.6\% & .46152 & .12180 & .15054 & 3/3 & .85 & 1.90 & 9.52 & 10.90 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Both always-history MMoEs come within .00005 of always-E3's observed macro BCE (.46186). Their like BCE and AP are weaker. Both paired macro-BCE intervals versus always-E3 include zero. The on-demand MMoE lowers batch p50 from 22.95 to 17.09\,ms relative to the always-history sparse arm and reads history for 38.8\% of requests. At nearby realized read rates of 36.9\% and 37.6\%, the wider cascade and Direct-59 achieve lower macro BCE, better like BCE and AP, and lower latency on all four measures (Table~\ref{tab:native_mmoe}). Always-E3 retains the lowest single-request p95.
+
+\head{Ranking and paired uncertainty} Table~\ref{tab:native_ranking} compares pooled AUC and request-weighted within-user GAUC. Like GAUC covers 840 eligible users and 13,400 requests. We use 2,000 paired user-cluster draws for ranking and 10,000 for BCE, with the same sampled users across policies and seeds. Intervals are pointwise 95\% percentile intervals and condition on the fitted checkpoints and reused test window.
+
+\begin{table*}[t]
+\centering\small
+\caption{Ranking for the matched-history comparison on the KuaiSAR-small test cohort. AUC pools all requests for each task. GAUC weights each eligible user's AUC by their request count. Entries are means over seeds 42--44. The two routers and the on-demand MMoE use a 40\% validation target.}
+\label{tab:native_ranking}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Click} & \multicolumn{2}{c}{Like} & \multicolumn{2}{c}{Long view} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Policy & AUC & GAUC & AUC & GAUC & AUC & GAUC \\
+\midrule
+Always-E3 & .62075 & .50750 & .69156 & .50583 & .61462 & .51476 \\
+Native dense, always history & .62005 & .50299 & .68033 & .51077 & .61705 & .50900 \\
+Native sparse, always history & .61918 & .50371 & .68552 & .50501 & .61726 & .50947 \\
+Native sparse, on demand & .61618 & .50493 & .65833 & .50225 & .61277 & .50926 \\
+Wider cascade & .62456 & .50920 & .70011 & \textbf{.51454} & .61901 & .51269 \\
+Direct-59 & .62423 & .50804 & \textbf{.70383} & .50521 & .61610 & .51200 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Relative to native on-demand MMoE, the wider cascade improves \textbf{like GAUC by .01229} [$+.00176$, $+.02407$]. The Direct-59 difference is $+.00296$ [$-.00739$, $+.01357$]. Both routers have higher pooled like AUC, with paired differences of $+.04178$ [$+.02218$, $+.06118$] for the cascade and $+.04550$ [$+.02796$, $+.06325$] for Direct-59. The corresponding router-minus-MMoE macro BCE differences are $-.00250$ [$-.00391$, $-.00113$] and $-.00199$ [$-.00344$, $-.00057$]. Like BCE differences also favor the cascade ($-.00311$ [$-.00479$, $-.00134$]) and Direct-59 ($-.00354$ [$-.00524$, $-.00186$]). The paired evidence for better within-user like ranking applies to the cascade comparison. This exploratory comparison measures local CPU execution.
+
+The supporting KuaiRand-Pure experiments in Appendix~\ref{sec:kuairand_appendix} show that calibration changes the strongest standalone predictor and that selective head execution remains sensitive to dispatch overhead.
+
+\section{Discussion}
+\subsection{When skipping the heavy predictor helps}
+Latency savings can arise whenever enough requests stay on the light path to offset the cost of running the light model and router. Prediction quality depends on which requests stay there. At a fixed checkpoint and calibration, the cascade differs from always-heavy only on requests it leaves on the light path. Its mean BCE can improve only if the light predictor has lower average BCE than the heavy predictor on that subset. If their losses are close on the skipped requests, the cascade can still save time with little change in quality. Learned routing selects these requests using predicted gains, and the random control shows what happens when the heavy calls are allocated without those scores. The June \rich{} cascade improves on both standalone predictors despite their similar macro BCE, illustrating the value of choosing upgrades per request (Table~\ref{tab:june_quality}).
+
+\subsection{Latency is not the same as computation or cost}
+The E3 cascade reduces estimated arithmetic by 38.7\% and batch p50 by 13.1\%, while the dense MMoE cascade reduces them by 59.7\% and 31.9\%, respectively. The smaller June batch p50 reduction for \rich{} (4.0\% versus 28--30\% for the MMoEs) is consistent with its lower heavy-to-light arithmetic ratio and the large cost of MMoE history encoding that a cascade can skip. The measured CPU path also includes feature gathering, dispatch, and sub-batch execution, with a Compact pass on every request. Router feature assembly, dispatch, duplicated work, small-batch fragmentation, and shared-trunk reuse matter; a head with fewer arithmetic operations can still be slower. Batch p50 may favor a cascade even when its single-request p95 is worse. These experiments do not measure production service-level latency, resource billing, accelerator throughput, or energy.
+
+\subsection{Practical serving trade-offs}
+Table~\ref{tab:serving_designs} compares a pipeline that routes between independently trained predictors with a sparse MMoE that routes after a shared encoder. In our pipeline, Compact and the routing features can be computed from IDs, embeddings, and compact behavior summaries. The serving path assembles full interaction histories only for requests sent to the heavy predictor. A sparse MMoE could similarly defer rich features if its gate runs before those features are acquired.
+
+\begin{table*}[t]
+\centering\small
+\caption{Practical trade-offs between heterogeneous predictor routing and sparse expert selection after a shared encoder. These are design considerations. The benchmark measures local CPU serving rather than a production feature store.}
+\label{tab:serving_designs}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}p{.39\textwidth}>{\raggedright\arraybackslash}p{.39\textwidth}@{}}
+\toprule
+Consideration & Independent light and heavy predictors & Joint sparse MMoE\\
+\midrule
+Feature acquisition & A cheap gate can defer fetching or assembling history until an upgrade to the heavy predictor. A remote deployment could also avoid those reads on requests that stay on Compact. & Tasks share feature lookup and encoding. A gate placed after a rich encoder saves expert computation after the rich inputs have already been acquired.\\
+Work per request & A cascade runs Compact before any heavy-model upgrade. Direct routing runs one predictor and decides without observing Compact's predictions. & Tasks reuse the encoded input. Deduplicated dispatch can execute each selected expert once per request.\\
+Hardware placement & Each predictor can use a separate hardware pool sized for its workload. The light and heavy paths can use different device types or different accelerator generations. & Experts share the encoder's representations. Placing the encoder and selected experts on different devices can require passing those representations across devices.\\
+Tail latency and batching & A conditional history fetch adds a stage to upgraded requests. Variable upgrade rates can fragment batches or concentrate load on the heavy predictor. & Expert loads can be uneven. Gathering and regrouping requests can offset compute savings, especially for small batches.\\
+Training and operations & Predictors can be updated or rolled back separately. Compact can serve as a fallback when rich inputs are unavailable. Model changes call for revalidating calibration and routing. & Joint training shares representations across tasks. Updates to shared components can affect several tasks together.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Operators can size each predictor's hardware pool independently. For example, light inference can use CPUs or an existing NVIDIA H100 pool, with Blackwell B200 GPUs reserved for upgrades. Transfers and queueing can add latency on the heavy path. Our benchmarks use CPU inference. A matched-load comparison with always-on heavy inference would measure accelerator demand and single-request p95.
+
+\subsection{Combining history deferral and sparse execution}
+The dense MMoE history encoder accounts for 233.47 of 358.30 kFLOPs per call. The dense cascade skips history encoding on 63.26\% of requests, accounting for most of its arithmetic savings. Sparse selection reduces expert and mixing cost on the remaining calls, cutting estimated arithmetic by a further 8.2\% while increasing CPU batch p50 from 12.99 to 15.38\,ms (Table~\ref{tab:sparse_cascade}).
+
+The results support fitting a cascade when requests differ in the value of history and the controller can identify useful upgrades. The native MMoE fallback shares the history representation across tasks and can choose a subset of expert blocks after the history fetch. The same-checkpoint comparisons measure the effect of adding a cascade around a given heavy predictor. The supporting KuaiRand-Pure results compare complete systems with different feature inputs, architectures, and dispatch paths.
+
+\section{Limitations and Next Tests}
+{\interlinepenalty=10000
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt,topsep=2pt]
+\item \textbf{Calibration cross-fitting.} KuaiRand-Pure calibrators and gain heads use the same controller-training examples. KuaiSAR-small uses separate windows. Cross-fitting on KuaiRand-Pure would help measure sensitivity to the original calibration protocol.
+\item \textbf{Reuse and uncertainty.} The KuaiRand-Pure cohorts were repeatedly inspected. The KuaiSAR-small analysis uses a previously inspected window and a dataset-specific long-view label. The June refit extends temporal coverage within the same dataset family. June 1--2 also appears in the earlier cross-release replay. The pointwise bootstrap intervals condition on the fitted seeds and test window. They quantify neither training-seed variation nor uncertainty from choosing among multiple policies and metrics.
+\item \textbf{Task-safe deployment criterion.} The best randomized macro-BCE route does not pass both like guardrails in all seeds. We evaluate each cohort's guardrails against its corresponding calibrated always-on heavy predictor.
+\item \textbf{Weak and rare positive-like evidence.} The controller-training set contains 3,227 positive likes among 177,270 requests (1.82\%); the randomized cohort has 283 among 60,000 (0.47\%). This amplifies label and gain variance and complicates threshold selection.
+\item \textbf{Baselines and generalization.} The compact benchmark tests the published SMES routing and balancing equations. The input-matched comparison studies one on-demand configuration. The cascade comparisons test dense and sparse MMoE with the same light architecture. The June benchmark extends the temporal evidence for the refitted cascades within KuaiSAR. The input-matched on-demand comparison remains on the original KuaiSAR-small window. Broader architecture tuning, optimized grouped execution, and evaluation on other platforms would test the scope of these findings.
+\item \textbf{Serving limits.} CPU timings exclude queueing, concurrency effects, and remote feature retrieval. The magnitude of batch gains changes across sessions, and batch speed does not guarantee low single-request tail latency. An optimized grouped kernel could change the sparse serving comparison.
+\item \textbf{Open expert choices.} E2 remains a potential intermediate-cost fallback; a separately trained like specialist underperformed standalone despite oracle headroom; larger or specialized experts must justify added training and serving cost. Jointly trained early-exit routing from shared embeddings remains untested.
+\end{enumerate}}
+
+\begin{samepage}
+\section{Conclusion}
+On the June benchmark, May-fitted cascades with \rich{}, dense MMoE, and sparse MMoE fallbacks lower macro BCE relative to always-on and matched-rate random routing. Macro BCE and both batch percentiles improve on all ten June dates relative to always-on, and pooled single-request p95 rises. The original KuaiSAR-small comparisons show the same pooled trade-off and use the same heavy checkpoint on both sides of each comparison. A smaller predictor and learned router can therefore improve quality and batch latency while retaining the existing heavy predictor, when the added latency of upgraded requests fits the service's tail budget. The arithmetic breakdown shows that deferring history encoding accounts for most of the MMoE savings. Expert sparsity reduces arithmetic further, while the dense cascade has lower batch latency on the tested CPU.
+
+\par\medskip
+{\small\head{Code and data availability} The embeddings repository at \url{https://github.com/KshitijAgrawal/embeddings} contains ExpertScaling, including \href{https://github.com/KshitijAgrawal/embeddings/tree/main/expertscaling/experiments/exp013_kuaisar_transfer}{KuaiSAR preparation and E3 routing}, \href{https://github.com/KshitijAgrawal/embeddings/tree/main/expertscaling/experiments/exp015_native_mmoe}{matched-history MMoE}, and the \href{https://github.com/KshitijAgrawal/embeddings/tree/main/expertscaling/experiments/exp016_compact_native_cascade}{dense} and \href{https://github.com/KshitijAgrawal/embeddings/tree/main/expertscaling/experiments/exp017_sparse_native_cascade}{sparse} cascade experiments. Raw data are available from the \href{https://zenodo.org/records/8181109}{KuaiSAR release} and the \href{https://github.com/chongminggao/KuaiRand}{KuaiRand project}.\par}
+
+\end{samepage}
+\appendix
+\section{Supporting KuaiRand-Pure results}
+\label{sec:kuairand_appendix}
+\subsection{Exploratory KuaiRand-Pure comparison with compact-input MMoE}
+\label{sec:smes_comparison}
+This system comparison gives the routers access to event history through E3, while the compact-input MMoEs receive IDs and aggregate statistics. The results combine differences in available features, prediction architecture, and dispatch. The input-matched KuaiSAR-small comparison appears in Section~\ref{sec:native_mmoe}.
+At the 40\% validation target, both heterogeneous routers achieve lower macro BCE than every tested sparse MMoE variant on both cohorts. On standard traffic, the wider cascade and direct router score .41710 and .41689 versus .41856 for the best sparse setting and .41768 for always-E3. Both pass the like guardrails in all three seeds. On randomized traffic, they score .35733 and .35781 versus .35917 for the best sparse setting and .35880 for always-E3. The cascade passes the like guardrails in two seeds and the direct router in zero. The two routers send 53.8\% and 52.1\% of the randomized requests to E3, respectively.
+
+\begin{table}[t]
+\centering\small
+\caption{KuaiRand-Pure randomized traffic, first timing session. Macro BCE is the seed mean. CPU times are p50/p95 in ms for one request or the full 1,024-request batch, summarized by the median across seeds. Like pass counts require both guardrails. Router targets were set on validation.}
+\label{tab:smes_comparison}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & Macro BCE & Single & Batch 1,024 & Pass\\
+\midrule
+Always E3 & .35880 & 0.79/1.12 & 8.77/10.44 & 3/3\\
+Wider cascade (40\%) & .35733 & 1.09/1.67 & 7.78/10.33 & 2/3\\
+Direct (40\%) & .35781 & 0.77/1.40 & 7.78/10.43 & 0/3\\
+Dense MMoE & .36592 & 0.82/1.22 & 3.54/5.01 & 0/3\\
+Independent top-2 & .36253 & 1.15/1.65 & 5.46/7.10 & 0/3\\
+Shared + private top-2 & .36287 & 1.02/1.45 & 5.23/7.73 & 0/3\\
+Indep. top-4 (balanced) & .35917 & 1.39/1.98 & 7.04/8.92 & 0/3\\
+Shared + private top-4 (bal.) & .35989 & 1.24/1.77 & 6.24/8.53 & 0/3\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+On randomized traffic, balanced independent top-4 has the lowest macro BCE among the sparse variants. The cascade and direct router achieve lower single-request p50 and p95 than this control in both full timing sessions. In the first session, their p50/p95 are 1.09/1.67 and 0.77/1.40 ms, versus 1.39/1.98 ms for the sparse control (Table~\ref{tab:smes_comparison}). In that session, always-E3 has a single-request p95 of 1.12 ms. The best sparse control by BCE retains lower batch p50 than either router across all three randomized timing sessions.
+
+Within the sparse family, shared plus private top-2 executes 3.98 blocks per randomized request versus 4.50 for independent top-2. In the first session it lowers batch p50 from 5.46 to 5.23 ms and raises macro BCE by .00035 (paired 95\% CI [.00011, .00058]). On standard traffic the same quality comparison favors sharing by .00031. On randomized traffic its like AP exceeds always-E3 (.06501 versus .05583) and its like BCE is higher (.03605 versus .03223). This illustrates why ranking and probability accuracy need separate evaluation.
+
+\subsection{Repeatability and performance under validation budgets}
+Retraining the 13 compact-input configurations for each of three seeds reproduces all 39 checkpoint hashes and the calibration coefficients. Macro BCE, per-task BCE, and task AP match exactly. Independent refits of Compact, E3, and the two router heads reproduce the archived weights, and refitting calibration reproduces its coefficients. CPU timings vary across sessions. Table~\ref{tab:batch_repeat} compares batch-p50 changes against each session's always-E3 reference at the fixed 40\% validation target.
+
+\begin{table}[t]
+\centering\small
+\caption{Difference in KuaiRand-Pure batch p50 relative to always-E3 within each timing session. Positive values indicate faster batches. The policies use the same 40\% validation E3-call target in all three sessions.}
+\label{tab:batch_repeat}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Cohort and policy & Session 1 & Session 2 & Session 3\\
+\midrule
+Standard, cascade & 16\% & 13\% & 13\%\\
+Standard, direct & 18\% & 10\% & 7\%\\
+Randomized, cascade & 11\% & 2\% & $-3$\%\\
+Randomized, direct & 11\% & $<1$\% & 1\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On standard traffic, both fixed-target routers reduce batch p50 and p95 relative to E3 in all three sessions. Their single-request p50 is lower and p95 is higher in both full sessions. On randomized traffic the batch advantage over E3 is session-dependent. In the third session, cascade batch p50 is 18.98 ms versus 18.35 ms for E3, while cascade batch p95 is 24.39 ms versus 27.19 ms for E3.
+
+Policies selected from measured validation caps can change between sessions. In the third session, validation-selected direct routing satisfies both the held-out 70\% batch-p50 cap and the like guardrails in all three standard seeds. The wider cascade does so in two. Neither router meets both conditions in any randomized seed at either cap. These checks separate a fixed-policy quality comparison from a serving decision under a particular latency budget.
+
+\subsection{SMES gate and penalty with compact inputs}
+\label{sec:smes_fidelity}
+We repeated the compact-input comparison with the shared gate and load-balancing penalty specified by SMES \cite{smes}. The shared gate sums per-task softmax probabilities before choosing common blocks. The penalty uses expert selection frequencies across request--task pairs and probabilities renormalized over the selected blocks. We trained six variants ($k=2,3,4$, with and without the penalty), keeping the eight-block pool, compact inputs, training schedule, straight-through gradient, and CPU dispatch fixed. The original controls were reloaded and verified, and all 33 policies were timed in the same session within each seed and cohort. This tests the published routing and loss equations within our setup. The published KuaiRand-1K evaluation and fused GPU kernels differ from this benchmark.
+
+\begin{table}[t]
+\centering\small
+\caption{SMES follow-up on randomized traffic. BCE is the mean across seeds 42--44. CPU latencies are p50/p95 in ms for one request or a batch of 1,024. Pass counts require both like guardrails. Both heterogeneous routers use the 40\% validation target.}
+\label{tab:smes_fidelity}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & Macro BCE & Single & Batch 1,024 & Pass\\
+\midrule
+Always E3 & .35880 & 1.08/1.28 & 9.94/10.82 & 3/3\\
+Wider cascade & .35733 & 1.21/1.86 & 9.22/10.45 & 2/3\\
+Direct router & .35781 & 1.04/1.52 & 9.61/10.77 & 0/3\\
+Original independent top-4 (bal.) & .35917 & 1.89/2.18 & 7.53/8.60 & 0/3\\
+Original shared + private top-4 (bal.) & .35989 & 1.66/1.89 & 7.60/8.81 & 0/3\\
+SMES gate + penalty (top-4) & .36152 & 1.65/1.88 & 7.52/8.79 & 0/3\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The published penalty lowers randomized macro BCE by .00136 at top-4 versus the same gate without balancing (paired 95\% CI [$-.00167$, $-.00104$]). That balanced variant is the strongest of the six new settings by randomized BCE. Its BCE remains .00164 above the matched original shared-plus-private control (paired 95\% CI [.00132, .00196]). Both heterogeneous routers retain lower BCE and lower single-request p50 and p95 than this SMES configuration. The SMES configuration retains lower batch p50 and p95. None of the six new settings passes both randomized like guardrails in any seed. On standard traffic, the best new sparse setting by BCE is the published gate without balancing at top-3 (.41923), versus .41710 for the cascade and .41689 for direct. All three pass the standard like guardrails in every seed. The result supports the original trade-off under a closer algorithmic comparison on the same cohorts.
+
+\subsection{Fixed E3 call quotas within a batch}
+\label{sec:fixed_quota}
+The E3 call quota gives the serving system a direct way to trade batch cost for prediction quality. We fix the call rate at 40\% or 55\% within each chronological batch of 1,024 requests. The wider cascade ranks by maximum predicted task gain and the direct router ranks by mean gain. Both use all three E3 scores on the selected requests. The timed path includes ranking and dispatch, and the quota gives 410 or 563 E3 calls per full batch. The comparison uses the verified checkpoints and seeds 42--44, with 84 matched full-batch timing trials per policy, cohort, and seed.
+
+\begin{table}[t]
+\centering\small
+\caption{Fixed E3 quotas on randomized traffic. BCE and AP are seed means. Batch latencies are p50 and p95 in ms per 1,024 requests, summarized by the median seed percentile. Like pass counts require both guardrails.}
+\label{tab:fixed_quota}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Policy & Macro BCE & Like BCE & Like AP & Pass & Batch p50/p95\\
+\midrule
+Always E3 & .35880 & .03223 & .05583 & 3/3 & 10.01/12.75\\
+Wider (40\%) & .35731 & .03333 & .05936 & 2/3 & 7.58/9.98\\
+Wider (55\%) & .35734 & .03280 & .05771 & 2/3 & 8.82/11.79\\
+Direct (40\%) & .35792 & .03477 & .05420 & 0/3 & 8.59/10.63\\
+Direct (55\%) & .35781 & .03411 & .05418 & 0/3 & 9.64/12.53\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Increasing the quota improves randomized like BCE for both routers and raises batch p50 by 1.24 ms for the wider cascade and 1.05 ms for direct routing. The paired 95\% user-cluster intervals for the change in macro BCE include zero for both routers. The wider cascade still passes both like guardrails in two seeds, and the direct router in zero. At 55\% the failing cascade seed exceeds its like-BCE tolerance by .000052. On standard traffic all four policies pass both guardrails. The higher quota produces small macro-BCE improvements there, with paired intervals that include zero.
+
+The 40\% wider cascade gives the lowest observed randomized macro BCE and batch p50 among the policies in Table~\ref{tab:fixed_quota}. The higher quota provides a task-specific quality gain at greater batch cost. This quota depends on having the batch available for ranking, so its latency results describe batched serving.
+
+\subsection{Calibration changes the strongest baseline}
+\begin{table}[t]
+\centering\small
+\caption{KuaiRand-Pure calibrated standalone and fusion controls. BCE uses reused standard and randomized cohorts; CPU latency is from the same randomized calibration benchmark session. The fusion model executes both experts. Latencies are p50/p95 in ms per request or batch.}
+\label{tab:calibration}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Std. & Rand. & Like & Batch 1 & Batch 1,024\\
+\midrule
+Raw Compact & .42549 & .38778 & .03988 & 0.33/0.56 & 1.70/3.43\\
+Calibrated Compact & .42003 & .36719 & .03898 & 0.36/0.59 & \textbf{1.91/3.44}\\
+Raw E3 & .42389 & .39474 & .03237 & 1.05/1.79 & 11.67/18.05\\
+Calibrated E3 & .41768 & \textbf{.35880} & \textbf{.03223} & 1.08/1.96 & 11.98/16.03\\
+E3+Compact fusion & \textbf{.41668} & .36019 & .03467 & 1.29/2.04 & 12.82/16.91\\
+\bottomrule
+\end{tabular}}
+\end{table}
+Raw Compact beats raw E3 on randomized macro BCE (.38778 versus .39474), but once both receive matched calibration, E3 is superior on both standard (.41768 versus .42003) and randomized (.35880 versus .36719) traffic. Calibration is therefore essential to any claim about router superiority. Compact retains a large serving advantage: 1.91 versus 11.98 ms in the same standalone benchmark. Static E3+Compact logit fusion improves standard macro BCE from .41768 to .41668, but regresses randomized macro BCE from .35880 to .36019 and randomized like BCE from .03223 to .03467, despite increasing randomized like AP from .05583 to .07005 (E3). Thus unconditional blending is a measured control, not a missing experiment, and its effect differs by exposure policy.
+
+\subsection{Past raw-routing evidence, reinterpreted}
+The uncalibrated routing studies show that frozen cheap embeddings and product terms can predict some E3-beneficial upgrades. At the matched 20\% randomized call budget, the original context-only direct route recovered 9.9\% of raw hindsight-oracle gain with 51.7\% beneficial-upgrade precision; Embedding 59 recovered 41.0\% with 67.8\% precision. A separate equal-task-weight check yielded 10.3\% versus 45.4\% recovery (context-only router versus Embedding 59). At exactly 20\% randomized E3 calls in the embedding-product ablation, the original-vector direct router recovers 41.7\% of a raw-BCE label-aware oracle's gain, while the product-vector direct router recovers 47.0\% and reaches raw macro BCE .38108. The gain can reflect both more frequent helpful upgrades and greater magnitudes of the captured wins: The context-versus-embedding comparison attributed about 68\% of the gain difference to the beneficial-versus-harmful call mix in a descriptive, non-causal decomposition. Product E1 also improves as a standalone cheap model versus a width-matched no-product control. These are useful architectural ablations, \emph{not} evidence of dominance over calibrated E3. A head using a frozen shared hidden state performed worse than the separate cascade head; joint training or early-exit branching was not tested.
+
+\subsection{Calibration-aware gain prediction}
+\begin{table}[t]
+\centering\small
+\caption{KuaiRand-Pure randomized, 20\% E3 full-upgrade budget. Same calibrated experts and held-out cohort. CPU latency from the matched-call session. Latencies are p50/p95 in ms per request or batch.}
+\label{tab:routers20}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Helpful calls & Macro BCE & Batch 1 & Batch 1,024\\
+\midrule
+Random upgrade & 55.1\% & .36552 & 0.44/1.71 & 6.71/11.00\\
+Linear 13 cascade & 54.9\% & .36588 & 0.55/1.82 & 6.39/9.61\\
+Tiny 5 cascade & 61.4\% & .36326 & 0.60/1.94 & 7.26/11.05\\
+Tiny 13 cascade & \textbf{68.7\%} & .36007 & 0.60/1.90 & \textbf{7.05/10.65}\\
+Direct Embedding 59 & 67.8\% & \textbf{.35973} & 0.70/1.66 & 8.60/13.83\\
+\bottomrule
+\end{tabular}}
+\end{table}
+The original 42-parameter linear router adds 0.47 ms per 1,024 randomized requests before E3 calls (including inputs and cutoff), while prepared-input score-and-cutoff adds 0.14 ms. At 20\% coverage the linear head is essentially tied with random on beneficial-call precision and performs slightly worse on net macro BCE. Nonlinear Tiny 13 improves helpful-call precision to 68.7\% at fixed call count; the direct embedding router yields slightly better macro BCE at higher batch latency. On standard traffic at 20\% calls, Tiny 13 matches calibrated always-E3 macro BCE to five decimal places (.41768) at 5.82 versus 10.38 ms in that benchmark session, and direct Embedding 59 obtains .41733 at 7.38 ms. Both satisfy the standard like guardrails.
+
+\subsection{Measured quality--latency trade-off}
+\begin{table}[t]
+\centering\small
+\caption{KuaiRand-Pure randomized, exploratory \emph{cohort-ranked} 40\%-call full-score routes (not validation-locked). Calibrated predictions; same CPU benchmark session. Like ceiling .03323; pass counts require both like BCE and AP within each seed. Latencies are p50/p95 in ms per request or batch.}
+\label{tab:frontier}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Policy & Macro BCE & Like BCE & Batch 1 & Batch 1,024 & Pass\\
+\midrule
+Compact (0\%) & .36719 & .03898 & 0.28/0.44 & 1.50/2.12 & 0/3\\
+Shared Tiny 13 & .35824 & \textbf{.03318} & 0.52/1.73 & 6.89/8.68 & 2/3\\
+Independent heads & .35825 & .03372 & 0.63/1.83 & 6.77/8.58 & 1/3\\
+Wider shared & \textbf{.35729} & .03333 & 0.52/1.73 & \textbf{6.70/8.40} & 2/3\\
+Always E3 (100\%) & .35880 & .03223 & 0.89/1.28 & 8.82/10.99 & 3/3\\
+\bottomrule
+\end{tabular}}
+\end{table}
+At the offline top-40\% randomized upgrade point, the wider shared router has 0.00151 lower observed macro BCE and 2.12 ms lower batch p50 than always-E3 in the same measurement session (a 24.0\% reduction in batch time). This is a promising \emph{macro-BCE/latency} point, but the mean like BCE misses the stipulated .03323 ceiling by .00010 and complete like guardrails pass in only two of three seeds. We did not compute paired uncertainty for this comparison. We do not claim established, guardrail-respecting Pareto dominance.
+
+\head{Direct versus cascade} At a matched 40\% randomized upgrade budget, direct Embedding 59 attains .35791 macro BCE at 10.43 ms versus Tiny 13 cascade .35822 at 9.17 ms; both remain below E3's 11.90 ms from that \emph{same} session, while direct has better single-request p95 (1.70 versus 2.11 ms). These are different serving trade-offs rather than evidence that either decision timing dominates.
+
+\head{Tail-latency qualification} In the cohort-ranked benchmark, the wider shared 40\% route has a lower single-request p50 than always-E3 (0.52 versus 0.89 ms) and a higher p95 (1.73 versus 1.28 ms). Lower batch p50 therefore supports a throughput-oriented serving advantage, not an unconditional responsiveness claim. Both this endpoint and its E3 comparison use held-out-cohort ranking to enforce exactly 40\% calls; validation-locked thresholds have different realized call shares. For example, the direct embedding router trained for 20\% validation calls upgraded 30.3\% on randomized exposure (macro BCE .35850; 8.64 ms batch p50; like BCE .03516), which missed the like guardrail.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/exp010_calibrated_randomized_frontier.pdf}
+\caption{KuaiRand-Pure randomized macro BCE versus measured batch CPU p50 (same benchmark session). This plots reported observations, \emph{not} uncertainty intervals. The task-level guardrails rule out all routed points as robust wins across three seeds.}
+\label{fig:frontier}
+\end{figure}
+
+\subsection{What task-aware selection actually buys}
+\begin{table}[t]
+\centering\small
+\caption{KuaiRand-Pure selection and replacement ablation at a randomized 40\% E3-call budget. All routes execute full E3 for upgraded requests except the separately profiled selective-head path.}
+\label{tab:task}
+\setlength{\tabcolsep}{3.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Route and replacement & Macro BCE & Like BCE & ms/1k\\
+\midrule
+Macro-ranked, full E3 & \textbf{.35822} & .03377 & 6.88\\
+Max-ranked, full E3 & .35824 & \textbf{.03318} & 6.89\\
+Max-ranked, positive tasks & .35845 & .03432 & 7.05\\
+Always calibrated E3 & .35880 & .03223 & 9.03\\
+\bottomrule
+\end{tabular}}
+\end{table}
+Max-ranked full replacement slightly improves randomized like BCE over macro-ranked full replacement, without a meaningful batch-latency change. Yet retaining only task scores predicted to have positive E3 gains \emph{worsens} randomized macro BCE relative to replacing all scores on the identical selected requests. The result reverses on standard traffic: at 40\% calls, max-ranked task-wise replacement reaches .41713 macro BCE versus .41747 for max-ranked full replacement, although its difference from the strongest macro-ranked full replacement (.41720) is small and the reported paired interval includes zero. Thus per-task prediction selection is distribution-dependent, and a useful task-gain score does not ensure a reliable sign for every task.
+
+\head{Selective execution cost} With 40\% randomized calls, computing marked E3 heads one at a time costs 15.21 ms per 1,024 requests; grouping by task mask reduces this to 12.01 ms. Computing all E3 heads together and only selectively \emph{retaining} the required predictions takes 7.52 ms for \emph{identical} predictions. About 71\% of upgraded requests mark all three tasks, while grouping introduces overhead and smaller attention operations. This is a negative finding for the \emph{measured implementations}, not a general statement about all hardware or fused kernels.
+
+\subsection{Independent task heads versus wider shared head}
+\begin{table}[t]
+\centering\small
+\caption{KuaiRand-Pure calibration-aware routing ablation, randomized 40\% full E3 upgrades. Input features, checkpoints and call budget fixed; router capacity approximately matched for the last two rows.}
+\label{tab:ablation}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Gain predictor & Parameters & Macro BCE & Like BCE\\
+\midrule
+Shared 13$\to$16$\to$3 & 275 & .35824 & \textbf{.03318}\\
+3 independent 13$\to$16$\to$1 & 723 & .35825 & .03372\\
+Shared 13$\to$42$\to$3 & 717 & \textbf{.35729} & .03333\\
+\bottomrule
+\end{tabular}}
+\end{table}
+Independent per-task heads increase like-gain rank correlation from .230 to .290 and improve the fraction of positive like-gain predictions that are actually helpful from 67.2\% to 70.9\%. Nevertheless, their top-20\% selected calls have smaller mean realized like gain (.01820) than the original shared head (.01956) or wider shared head (.02018). Thus improvements in gain-sign precision need not improve aggregate BCE: the size of captured wins and harmful misses matters. At the matched parameter count, wider shared routing is stronger on randomized macro BCE. Across both 20\% and 40\% budgets and all three heads, task-wise score replacement worsens randomized macro BCE relative to full replacement on the \emph{same requests}; reported paired user-cluster intervals exclude zero. Standard-traffic patterns differ, underscoring distribution sensitivity.
+
+\section{Cross-release replay on June 1--2}
+\label{sec:cross_release}
+This diagnostic replays the original KuaiSAR-small policies on 30,000 sampled recommendations per day on June 1 and 2. The releases assign different user and item IDs. We translated IDs using one-to-one matches from overlapping May records in the original history and predictor-training samples. We checked the translation on the separate May test sample and used the existing unseen-ID path for unmatched IDs. Most requests have at least one unmatched ID. Table~\ref{tab:cross_release} reports pooled results.
+
+\noindent\begin{minipage}{\columnwidth}
+\centering\small
+\inlineTableCaption{Cross-release replay on 60,000 requests from June 1--2. Arrows show always-on to cascade. History reads and macro BCE average seeds 42--44. Latencies are in ms.}
+\label{tab:cross_release}
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Metric & \rich{} & Dense MMoE & Sparse MMoE \\
+\midrule
+History read & 36.86\% & 37.55\% & 37.70\% \\
+Macro BCE & $.45966\to.45884$ & $.45923\to.45710$ & $.45936\to.45713$ \\
+Single p50 & $1.08\to0.66$ & $1.76\to0.61$ & $2.30\to0.64$ \\
+Single p95 & $1.62\to2.05$ & $2.43\to2.71$ & $3.15\to3.33$ \\
+Batch p50 & $8.84\to7.59$ & $17.38\to11.50$ & $20.54\to13.67$ \\
+Batch p95 & $13.35\to10.24$ & $23.26\to14.86$ & $26.88\to20.57$ \\
+\bottomrule
+\end{tabular}}
+\end{minipage}
+
+As a diagnostic, we restricted the same sample to 4,495 requests (7.5\%) where both IDs map to the original history or fitting data. The realized history rate rose from 36.9--37.7\% on the full sample to 71.5--72.4\% on the restricted subset. The 40\% target sets a cutoff on validation, and realized rates depend on the requests served. Macro BCE still fell for all three fallbacks, while single-request p50 and p95 rose as more requests took the upgraded path. For dense MMoE, single-request p50 rose from 2.39 to 2.63\,ms and p95 from 3.48 to 4.18\,ms.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{smes} Y. Zhang et al. ``SMES: Towards Scalable Multi-Task Recommendation via Expert Sparsity.'' arXiv:2602.09386, 2026.
+\bibitem{mmoe} J. Ma et al. ``Modeling Task Relationships in Multi-task Learning with Multi-gate Mixture-of-Experts.'' KDD, 2018.
+\bibitem{kuairand} C. Gao et al. ``KuaiRand: An Unbiased Sequential Recommendation Dataset with Randomly Exposed Videos.'' CIKM, 2022.
+\bibitem{kuaisar} Z. Sun et al. ``KuaiSAR: A Unified Search And Recommendation Dataset.'' CIKM, 2023. \href{https://doi.org/10.1145/3583780.3615123}{doi:10.1145/3583780.3615123}.
+\bibitem{wolpert} D. H. Wolpert. ``Stacked Generalization.'' Neural Networks, 1992.
+\bibitem{mozannar} H. Mozannar and D. Sontag. ``Consistent Estimators for Learning to Defer to an Expert.'' ICML, 2020.
+\bibitem{frugalgpt} L. Chen, M. Zaharia and J. Zou. ``FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance.'' TMLR, 2024.
+\bibitem{shazeer} N. Shazeer et al. \emph{Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer}. ICLR, 2017. \href{https://arxiv.org/abs/1701.06538}{arXiv:1701.06538}.
+\bibitem{switch} W. Fedus, B. Zoph, and N. Shazeer. \emph{Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity}. JMLR, 2022. \href{https://arxiv.org/abs/2101.03961}{arXiv:2101.03961}.
+\bibitem{ple} H. Tang et al. \emph{Progressive Layered Extraction (PLE): A Novel Multi-Task Learning (MTL) Model for Personalized Recommendations}. RecSys, 2020.
+\bibitem{viola} P. Viola and M. Jones. \emph{Rapid Object Detection Using a Boosted Cascade of Simple Features}. CVPR, 2001. \href{https://doi.org/10.1109/CVPR.2001.990517}{doi:10.1109/CVPR.2001.990517}.
+\bibitem{wang} L. Wang, J. Lin, and D. Metzler. \emph{A Cascade Ranking Model for Efficient Ranked Retrieval}. SIGIR, 2011.
+\bibitem{branchynet} S. Teerapittayanon, B. McDanel, and H. T. Kung. \emph{BranchyNet: Fast Inference via Early Exiting from Deep Neural Networks}. ICPR, 2016. \href{https://arxiv.org/abs/1709.01686}{arXiv:1709.01686}.
+\bibitem{madras} D. Madras, T. Pitassi, and R. Zemel. \emph{Predict Responsibly: Improving Fairness and Accuracy by Learning to Defer}. NeurIPS, 2018. \href{https://arxiv.org/abs/1711.06664}{arXiv:1711.06664}.
+\bibitem{routellm} I. Ong et al. \emph{RouteLLM: Learning to Route LLMs with Preference Data}. ICLR, 2025. \href{https://arxiv.org/abs/2406.18665}{arXiv:2406.18665}.
+\bibitem{hybridllm} D. Ding et al. \emph{Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing}. ICLR, 2024. \href{https://arxiv.org/abs/2404.14618}{arXiv:2404.14618}.
+\bibitem{din} G. Zhou et al. \emph{Deep Interest Network for Click-Through Rate Prediction}. KDD, 2018. \href{https://arxiv.org/abs/1706.06978}{arXiv:1706.06978}.
+\bibitem{sim} Q. Pi et al. \emph{Search-Based User Interest Modeling with Lifelong Sequential Behavior Data for Click-Through Rate Prediction}. CIKM, 2020. \href{https://doi.org/10.1145/3340531.3412744}{doi:10.1145/3340531.3412744}.
+\bibitem{nan} F. Nan and V. Saligrama. \emph{Adaptive Classification for Prediction Under a Budget}. NeurIPS, 2017. \href{https://arxiv.org/abs/1705.10194}{arXiv:1705.10194}.
+\bibitem{shim} H. Shim, S. J. Hwang, and E. Yang. \emph{Joint Active Feature Acquisition and Classification with Variable-Size Set Encoding}. NeurIPS, 2018.
+\end{thebibliography}
+\balance
+\end{document}

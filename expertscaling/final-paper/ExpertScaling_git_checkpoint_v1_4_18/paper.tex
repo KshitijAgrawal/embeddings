@@ -144,26 +144,31 @@ All three cascades lower pooled macro BCE, single-request p50, and batch p50 and
 \centering\small
 \caption{Full-release refit on June 1--10. The BCE differences are learned cascade minus comparator, with pointwise paired 95\% intervals in brackets. Like differences and guardrails compare each policy with its corresponding always-on predictor. Seed passes are descriptive and use the like BCE and AP tolerances in Section~\ref{sec:formulation}.}
 \label{tab:june_quality}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-Policy or fallback & Always-on, macro BCE & Matched random, macro BCE & Learned, macro BCE \\
+Policy or fallback & Always-on BCE & Matched random BCE & Learned BCE \\
 \midrule
 Always-\comp{} & .46325 & & \\
 \rich{} & .46334 & .46326 & .46107 \\
 Dense MMoE & .46210 & .46278 & .45872 \\
 Sparse MMoE & .46186 & .46267 & .45843 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & vs.\ always-on & vs.\ matched random & vs.\ always-\comp{} & Like $\Delta$ BCE / AP \\
 \midrule
- & Learned minus always-on & Learned minus random & Learned like BCE / AP change \\
-\midrule
-\rich{} & $-.00227$ [$-.00299$, $-.00160$] & $-.00219$ [$-.00275$, $-.00167$] & $-.00128$ / $+.01340$ \\
-Dense MMoE & $-.00339$ [$-.00426$, $-.00255$] & $-.00406$ [$-.00465$, $-.00351$] & $-.00111$ / $+.00966$ \\
-Sparse MMoE & $-.00343$ [$-.00432$, $-.00259$] & $-.00424$ [$-.00485$, $-.00367$] & $-.00094$ / $+.00881$ \\
+\rich{} & $-.00227$ [$-.00299$, $-.00160$] & $-.00219$ [$-.00275$, $-.00167$] & $-.00218$ [$-.00303$, $-.00140$] & $-.00128$ / $+.01340$ \\
+Dense MMoE & $-.00339$ [$-.00426$, $-.00255$] & $-.00406$ [$-.00465$, $-.00351$] & $-.00453$ [$-.00544$, $-.00372$] & $-.00111$ / $+.00966$ \\
+Sparse MMoE & $-.00343$ [$-.00432$, $-.00259$] & $-.00424$ [$-.00485$, $-.00367$] & $-.00482$ [$-.00576$, $-.00399$] & $-.00094$ / $+.00881$ \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-On June 1--10, the learned cascade improves macro BCE against both comparators for all three fallbacks, with all six paired intervals below zero (Table~\ref{tab:june_quality}, 11,453 users). Always-\comp{} (.46325) is close to always-\rich{} (.46334) and matched random \rich{} routing (.46326). The learned \rich{} cascade improves on always-\comp{} (.46107 versus .46325), while the MMoE cascades deliver larger batch latency savings against their always-on baselines. The learned cascades pass both like guardrails in all three seeds. Matched random routing passes in three of three seeds for \rich{} and zero of three for each MMoE. Random \rich{} routing improves like BCE and AP more than learned routing, while the learned policy achieves lower macro BCE. On June 3--10 (240,000 requests and 10,513 users), all six BCE intervals remain below zero and the learned cascades again pass both like guardrails in all three seeds.
+On June 1--10, the learned cascades improve macro BCE relative to always-on, matched random, and always-\comp{}. All nine paired intervals lie below zero (Table~\ref{tab:june_quality}, 11,453 users). Always-\comp{} (.46325) is close to always-\rich{} (.46334) and matched random \rich{} routing (.46326). The learned \rich{} cascade improves on always-\comp{} (.46107 versus .46325), while the MMoE cascades deliver larger batch latency savings against their always-on baselines. The learned cascades pass both like guardrails in all three seeds. Matched random routing passes in three of three seeds for \rich{} and zero of three for each MMoE. Random \rich{} routing improves like BCE and AP more than learned routing, while the learned policy achieves lower macro BCE. On June 3--10 (240,000 requests and 10,513 users), all nine BCE intervals remain below zero and the learned cascades again pass both like guardrails in all three seeds.
 
 \subsection{E3 routing on KuaiSAR-small}
 \label{sec:kuaisar_transfer}
@@ -368,7 +373,7 @@ The supporting KuaiRand-Pure experiments in Appendix~\ref{sec:kuairand_appendix}
 
 \section{Discussion}
 \subsection{When skipping the heavy predictor helps}
-Latency savings can arise whenever enough requests stay on the light path to offset the cost of running the light model and router. Prediction quality depends on which requests stay there. At a fixed checkpoint and calibration, the cascade differs from always-heavy only on requests it leaves on the light path. Its mean BCE can improve only if the light predictor has lower average BCE than the heavy predictor on that subset. If their losses are close on the skipped requests, the cascade can still save time with little change in quality. Learned routing selects these requests using predicted gains, and the random control shows what happens when the heavy calls are allocated without those scores.
+Latency savings can arise whenever enough requests stay on the light path to offset the cost of running the light model and router. Prediction quality depends on which requests stay there. At a fixed checkpoint and calibration, the cascade differs from always-heavy only on requests it leaves on the light path. Its mean BCE can improve only if the light predictor has lower average BCE than the heavy predictor on that subset. If their losses are close on the skipped requests, the cascade can still save time with little change in quality. Learned routing selects these requests using predicted gains, and the random control shows what happens when the heavy calls are allocated without those scores. The June \rich{} cascade improves on both standalone predictors despite their similar macro BCE, illustrating the value of choosing upgrades per request (Table~\ref{tab:june_quality}).
 
 \subsection{Latency is not the same as computation or cost}
 The E3 cascade reduces estimated arithmetic by 38.7\% and batch p50 by 13.1\%, while the dense MMoE cascade reduces them by 59.7\% and 31.9\%, respectively. The smaller June batch p50 reduction for \rich{} (4.0\% versus 28--30\% for the MMoEs) is consistent with its lower heavy-to-light arithmetic ratio and the large cost of MMoE history encoding that a cascade can skip. The measured CPU path also includes feature gathering, dispatch, and sub-batch execution, with a Compact pass on every request. Router feature assembly, dispatch, duplicated work, small-batch fragmentation, and shared-trunk reuse matter; a head with fewer arithmetic operations can still be slower. Batch p50 may favor a cascade even when its single-request p95 is worse. These experiments do not measure production service-level latency, resource billing, accelerator throughput, or energy.
@@ -420,7 +425,7 @@ The results support fitting a cascade when requests differ in the value of histo
 On the June benchmark, May-fitted cascades with \rich{}, dense MMoE, and sparse MMoE fallbacks lower macro BCE relative to always-on and matched-rate random routing. Macro BCE and both batch percentiles improve on all ten June dates relative to always-on, and pooled single-request p95 rises. The original KuaiSAR-small comparisons show the same pooled trade-off and use the same heavy checkpoint on both sides of each comparison. A smaller predictor and learned router can therefore improve quality and batch latency while retaining the existing heavy predictor, when the added latency of upgraded requests fits the service's tail budget. The arithmetic breakdown shows that deferring history encoding accounts for most of the MMoE savings. Expert sparsity reduces arithmetic further, while the dense cascade has lower batch latency on the tested CPU.
 
 \par\medskip
-{\small\head{Code and data availability} The ExpertScaling repository at \url{https://github.com/KshitijAgrawal/embeddings} includes \href{https://github.com/KshitijAgrawal/embeddings/tree/main/expertscaling/experiments/exp013_kuaisar_transfer}{KuaiSAR preparation and E3 routing}, \href{https://github.com/KshitijAgrawal/embeddings/tree/main/expertscaling/experiments/exp015_native_mmoe}{matched-history MMoE}, and the \href{https://github.com/KshitijAgrawal/embeddings/tree/main/expertscaling/experiments/exp016_compact_native_cascade}{dense} and \href{https://github.com/KshitijAgrawal/embeddings/tree/main/expertscaling/experiments/exp017_sparse_native_cascade}{sparse} cascade experiments. Raw data are available from the \href{https://zenodo.org/records/8181109}{KuaiSAR release} and the \href{https://github.com/chongminggao/KuaiRand}{KuaiRand project}.\par}
+{\small\head{Code and data availability} The embeddings repository at \url{https://github.com/KshitijAgrawal/embeddings} contains ExpertScaling, including \href{https://github.com/KshitijAgrawal/embeddings/tree/main/expertscaling/experiments/exp013_kuaisar_transfer}{KuaiSAR preparation and E3 routing}, \href{https://github.com/KshitijAgrawal/embeddings/tree/main/expertscaling/experiments/exp015_native_mmoe}{matched-history MMoE}, and the \href{https://github.com/KshitijAgrawal/embeddings/tree/main/expertscaling/experiments/exp016_compact_native_cascade}{dense} and \href{https://github.com/KshitijAgrawal/embeddings/tree/main/expertscaling/experiments/exp017_sparse_native_cascade}{sparse} cascade experiments. Raw data are available from the \href{https://zenodo.org/records/8181109}{KuaiSAR release} and the \href{https://github.com/chongminggao/KuaiRand}{KuaiRand project}.\par}
 
 \end{samepage}
 \appendix
@@ -556,7 +561,7 @@ E3+Compact fusion & \textbf{.41668} & .36019 & .03467 & 1.29/2.04 & 12.82/16.91\
 Raw Compact beats raw E3 on randomized macro BCE (.38778 versus .39474), but once both receive matched calibration, E3 is superior on both standard (.41768 versus .42003) and randomized (.35880 versus .36719) traffic. Calibration is therefore essential to any claim about router superiority. Compact retains a large serving advantage: 1.91 versus 11.98 ms in the same standalone benchmark. Static E3+Compact logit fusion improves standard macro BCE from .41768 to .41668, but regresses randomized macro BCE from .35880 to .36019 and randomized like BCE from .03223 to .03467, despite increasing randomized like AP from .05583 to .07005 (E3). Thus unconditional blending is a measured control, not a missing experiment, and its effect differs by exposure policy.
 
 \subsection{Past raw-routing evidence, reinterpreted}
-The uncalibrated routing studies show that frozen cheap embeddings and product terms can predict some E3-beneficial upgrades. At the matched 20\% randomized call budget, the original context-only direct route recovered 9.9\% of raw hindsight-oracle gain with 51.7\% beneficial-upgrade precision; Embedding 59 recovered 41.0\% with 67.8\% precision. A separate equal-task-weight check yielded 10.3\% versus 45.4\% recovery (Task 11 versus Embedding 59). At exactly 20\% randomized E3 calls in the embedding-product ablation, the original-vector direct router recovers 41.7\% of a raw-BCE label-aware oracle's gain, while the product-vector direct router recovers 47.0\% and reaches raw macro BCE .38108. The gain can reflect both more frequent helpful upgrades and greater magnitudes of the captured wins: The context-versus-embedding comparison attributed about 68\% of the gain difference to the beneficial-versus-harmful call mix in a descriptive, non-causal decomposition. Product E1 also improves as a standalone cheap model versus a width-matched no-product control. These are useful architectural ablations, \emph{not} evidence of dominance over calibrated E3. A head using a frozen shared hidden state performed worse than the separate cascade head; joint training or early-exit branching was not tested.
+The uncalibrated routing studies show that frozen cheap embeddings and product terms can predict some E3-beneficial upgrades. At the matched 20\% randomized call budget, the original context-only direct route recovered 9.9\% of raw hindsight-oracle gain with 51.7\% beneficial-upgrade precision; Embedding 59 recovered 41.0\% with 67.8\% precision. A separate equal-task-weight check yielded 10.3\% versus 45.4\% recovery (context-only router versus Embedding 59). At exactly 20\% randomized E3 calls in the embedding-product ablation, the original-vector direct router recovers 41.7\% of a raw-BCE label-aware oracle's gain, while the product-vector direct router recovers 47.0\% and reaches raw macro BCE .38108. The gain can reflect both more frequent helpful upgrades and greater magnitudes of the captured wins: The context-versus-embedding comparison attributed about 68\% of the gain difference to the beneficial-versus-harmful call mix in a descriptive, non-causal decomposition. Product E1 also improves as a standalone cheap model versus a width-matched no-product control. These are useful architectural ablations, \emph{not} evidence of dominance over calibrated E3. A head using a frozen shared hidden state performed worse than the separate cascade head; joint training or early-exit branching was not tested.
 
 \subsection{Calibration-aware gain prediction}
 \begin{table}[t]

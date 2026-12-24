@@ -2,7 +2,8 @@
 
 import csv
 import json
-from pathlib import Path
+from collections import Counter
+from pathlib import PureWindowsPath
 
 import numpy as np
 from sklearn.metrics import average_precision_score
@@ -14,7 +15,7 @@ BOOTSTRAP_DRAWS = 10_000
 BOOTSTRAP_SEED = 24124
 LIKE_BCE_MARGIN = .001
 LIKE_AP_MARGIN = .005
-CONTRASTS = ('always', 'random')
+CONTRASTS = ('always', 'random', 'compact')
 
 
 class QualityReplay:
@@ -97,8 +98,11 @@ class QualityReplay:
         print(f'Seed {seed}, {family}: reproduced June quality and scored {RANDOM_DRAWS} matched random draws.', flush=True)
 
     def finish(self, hashes, write_csv, bootstrap):
-        expected = {Path(path): value for path, value in self.reference['checkpoints'].items()}
-        if {Path(path): value for path, value in hashes.items()} != expected:
+        def checkpoint_inventory(entries):
+            return Counter((PureWindowsPath(path).parent.name, PureWindowsPath(path).name, digest)
+                           for path, digest in entries.items())
+
+        if checkpoint_inventory(hashes) != checkpoint_inventory(self.reference['checkpoints']):
             raise ValueError('Benchmark checkpoint checksums differ.')
         groups = {}
         for row in self.rows:
