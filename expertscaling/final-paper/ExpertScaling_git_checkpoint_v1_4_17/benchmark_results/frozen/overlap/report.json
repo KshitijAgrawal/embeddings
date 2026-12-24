@@ -1,0 +1,88 @@
+{
+  "dates": [
+    "2023-06-01",
+    "2023-06-02"
+  ],
+  "timezone": "Asia/Shanghai",
+  "sample_seed": 23142,
+  "source": "C:\\Users\\agraw\\projects\\embeddings\\expertscaling\\data\\KuaiSAR_v2\\rec_inter.csv",
+  "require_overlap": true,
+  "history_store_cutoff_ms": 1684857600000,
+  "sample": {
+    "2023-06-01": {
+      "sampled": 30000,
+      "both_ids_mapped": 2399,
+      "mapped_user_id_fraction": 0.7038666666666666,
+      "mapped_item_id_fraction": 0.1211,
+      "eligible": 784202,
+      "evaluated": 2399,
+      "first_ms": 1685548802339,
+      "last_ms": 1685635171786,
+      "data_sha256": "ca26f5a562c1e95f0828c21ce252aed1430e33f2bb36329145ff7c9f401808ca"
+    },
+    "2023-06-02": {
+      "sampled": 30000,
+      "both_ids_mapped": 2096,
+      "mapped_user_id_fraction": 0.7184333333333334,
+      "mapped_item_id_fraction": 0.10613333333333333,
+      "eligible": 760296,
+      "evaluated": 2096,
+      "first_ms": 1685635203506,
+      "last_ms": 1685721593102,
+      "data_sha256": "89e29fe3d89ce2493b3fdbf655f2913732837c9f30fac24b9c40e9acdfa0bb40"
+    }
+  },
+  "id_crosswalk": {
+    "user_id": {
+      "mapped_ids": 15306,
+      "serving_ids": 15306,
+      "validation_known_requests": 41567,
+      "validation_correct": 41567
+    },
+    "item_id": {
+      "mapped_ids": 618483,
+      "serving_ids": 618573,
+      "validation_known_requests": 8415,
+      "validation_correct": 8415
+    }
+  },
+  "checkpoints": {
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\outputs\\exp013_kuaisar_transfer\\results\\seed42\\compact.pt": "66a1d850e1d185ddc1641dfad00140d6ed50fac6c7e61ec269e669718da30af5",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\outputs\\exp013_kuaisar_transfer\\results\\seed42\\heavy.pt": "de707cce20a3056c0da20afeaa9c8902a9380c5078e876c35bd7586d7ceed164",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\outputs\\exp013_kuaisar_transfer\\results\\seed42\\wider_shared.pt": "515d7988def9458977d18e99c52ac55d0d4773a5f69d76c98220421b2ea6268f",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp016-compact-native-cascade-verified\\seed42\\compact.pt": "66a1d850e1d185ddc1641dfad00140d6ed50fac6c7e61ec269e669718da30af5",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp016-compact-native-cascade-verified\\seed42\\native_mmoe.pt": "c2b27fe82228c012f26756c59fed1f79fecb45e15b1f098f71771f0b624b9018",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp016-compact-native-cascade-verified\\seed42\\router.pt": "477023da202a90b7ce9d3155b41c6436faacf8d828ebfe1057d7cdff169c544b",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp017-sparse-native-cascade\\seed42\\native_sparse.pt": "7fd5828bb71758c52be8d2a0db75e7690552f826de8b7480c51f67211b8b75fe",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp017-sparse-native-cascade\\seed42\\sparse_router.pt": "bd733dfd84f8512a126f6783f40c0ba6fb320b606b278ef734dcd22201e11248",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\outputs\\exp013_kuaisar_transfer\\results\\seed43\\compact.pt": "b61b51adfa3bf3fc235d118908ead78d3c8a46ed6cfcdbf3730071b9a1cd0ba2",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\outputs\\exp013_kuaisar_transfer\\results\\seed43\\heavy.pt": "bf32aaed6fc9b9a4c4c1e50f4a0ecb508fcad737dffe5f973c21c960fc8ed7b7",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\outputs\\exp013_kuaisar_transfer\\results\\seed43\\wider_shared.pt": "5ac3b0716ba028e4e6d03ae4a225a0bf84064d3e2ea332ca0950ebdb243cdb2a",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp016-compact-native-cascade-verified\\seed43\\compact.pt": "b61b51adfa3bf3fc235d118908ead78d3c8a46ed6cfcdbf3730071b9a1cd0ba2",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp016-compact-native-cascade-verified\\seed43\\native_mmoe.pt": "5c8d614047fd92cc7ecd440559395641f297fe90ecd4b31b6d4dc0fe34a6ebe5",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp016-compact-native-cascade-verified\\seed43\\router.pt": "b5e4d232eadeebbfabc94d86c2c857b424133c3d28e9e27fec6ba9b27437ba3f",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp017-sparse-native-cascade\\seed43\\native_sparse.pt": "78a6f2955a028ccf2fabb0f4b62baa1ca9dd11dbe996d564094a2e43c55abeb1",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp017-sparse-native-cascade\\seed43\\sparse_router.pt": "bef9dee3f2e12c4d6360360736af507ca3bc1f2038a3fe095f7b4fca97aa38bc",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\outputs\\exp013_kuaisar_transfer\\results\\seed44\\compact.pt": "e1db79fe7df5494e524efb084022f514dfe8652ea18215808e3048aa69d774d1",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\outputs\\exp013_kuaisar_transfer\\results\\seed44\\heavy.pt": "d33b95dfd9a03deb8d939f68e3a3c59c332051066f3d083529d5740ffe410913",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\outputs\\exp013_kuaisar_transfer\\results\\seed44\\wider_shared.pt": "43ce886efbafd3005f84a972eb5c5714c627bcfc94a67989a0bcdcba1bd3710d",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp016-compact-native-cascade-verified\\seed44\\compact.pt": "e1db79fe7df5494e524efb084022f514dfe8652ea18215808e3048aa69d774d1",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp016-compact-native-cascade-verified\\seed44\\native_mmoe.pt": "beade58be88074f21d23eff85cb5338e307c6388c39ab05cbaf294f200066bb7",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp016-compact-native-cascade-verified\\seed44\\router.pt": "0ddad0acdf98b5df8cc3bf8f74bb96ab732b38e273b6e72154b6cde2227da87c",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp017-sparse-native-cascade\\seed44\\native_sparse.pt": "5f3f543aede6596d549edb28a95186ed21fdf1b050bfeee469ec7fdab3e1d787",
+    "C:\\Users\\agraw\\Documents\\Codex\\2026-12-15\\referenced-chatgpt-conversation-this-is-an\\work\\exp017-sparse-native-cascade\\seed44\\sparse_router.pt": "0e36b07e5e8f1093221e4f0532623fd6b35916b590bf0fac2d4a8f8e919fe3ba"
+  },
+  "time_trials": [
+    [
+      1,
+      400
+    ],
+    [
+      1024,
+      84
+    ]
+  ],
+  "threads": 4,
+  "torch": "2.9.0+cpu",
+  "platform": "Windows-11-10.0.26300-SP0"
+}

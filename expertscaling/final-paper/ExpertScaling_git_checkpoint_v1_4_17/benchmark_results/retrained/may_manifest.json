@@ -1,0 +1,86 @@
+{
+  "source_bytes": 1156198957,
+  "selection_seed": 13042,
+  "long_view": "playing_time >= 18000 milliseconds",
+  "embargo_ms": 1800000,
+  "history_cutoff_ms": 1684857600000,
+  "splits": {
+    "history": {
+      "window": [
+        "2023-05-22",
+        "2023-05-24"
+      ],
+      "available": 1244719,
+      "rows": 1244719,
+      "first_ms": 1684738200151,
+      "last_ms": 1684857597904,
+      "sha256": "85169c28ff62c98d1e08def384d83469a366fc7e7f0acc0425a953b6374e4157"
+    },
+    "model_train": {
+      "window": [
+        "2023-05-24",
+        "2023-05-29"
+      ],
+      "available": 4504946,
+      "rows": 120000,
+      "first_ms": 1684857602040,
+      "last_ms": 1685287793555,
+      "sha256": "3927b510fedac7542db3c20fbdca6a1f956647737adf76e6d23124c618836f4f"
+    },
+    "model_validation": {
+      "window": [
+        "2023-05-29",
+        "2023-05-29 12:00"
+      ],
+      "available": 173002,
+      "rows": 20000,
+      "first_ms": 1685289603677,
+      "last_ms": 1685330999318,
+      "sha256": "112ee19087e566e7df25fd3fb71ca8e1b05f532c3330996fcb1408421b3f8942"
+    },
+    "calibration": {
+      "window": [
+        "2023-05-29 12:00",
+        "2023-05-30"
+      ],
+      "available": 523599,
+      "rows": 20000,
+      "first_ms": 1685332803715,
+      "last_ms": 1685374198828,
+      "sha256": "d6117077d346ce425dc81ea24c8042ee0b9a57cb74dc9b53fdf855035d0bb472"
+    },
+    "router_train": {
+      "window": [
+        "2023-05-30",
+        "2023-05-31"
+      ],
+      "available": 744674,
+      "rows": 30000,
+      "first_ms": 1685376000756,
+      "last_ms": 1685460596138,
+      "sha256": "251cc90544345ef2bf8adbe7c12017abd7fb68d16a0f701ee4aa6f61ea13b13e"
+    },
+    "router_validation": {
+      "window": [
+        "2023-05-31",
+        "2023-05-31 12:00"
+      ],
+      "available": 180280,
+      "rows": 30000,
+      "first_ms": 1685462400756,
+      "last_ms": 1685503799414,
+      "sha256": "041df621774b3d2f91ce60bab199a11e98e2fb1f8b2748fe3014d9ba7df8b2ab"
+    },
+    "test": {
+      "window": [
+        "2023-05-31 12:00",
+        "2023-06-01"
+      ],
+      "available": 571987,
+      "rows": 60000,
+      "first_ms": 1685505600298,
+      "last_ms": 1685548797451,
+      "sha256": "8e0bb5a642ee6f68232a361ec223afe4d83a14a59dbd6a0b3af6cd6226bf0f21"
+    }
+  }
+}
